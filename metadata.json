@@ -1,0 +1,6 @@
+{
+  "name": "QUICK PLATTER",
+  "description": "Good Food. Right Around You. Multi-restaurant food delivery in Berhampur, Odisha.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

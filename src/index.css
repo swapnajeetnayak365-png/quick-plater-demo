@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --qp-cream: #FFF4E8;
+    --qp-cream-soft: #FAF0E4;
+    --qp-orange: #E84B20;
+    --qp-orange-dark: #CC3D16;
+    --qp-charcoal: #1F1815;
+    --qp-muted: #786860;
+    --qp-card: #FFFFFF;
+    --qp-surface: #FAF6F2;
+  }
+
+  html {
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+    background-color: #FFF4E8;
+    color: #1F1815;
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.qp-card-shadow {
+  box-shadow: 0 10px 26px -10px rgba(31, 24, 21, 0.08), 0 2px 6px -2px rgba(31, 24, 21, 0.04);
+}
+
+.qp-soft-shadow {
+  box-shadow: 0 4px 14px -4px rgba(31, 24, 21, 0.08);
+}
+
+.qp-bottom-nav-shadow {
+  box-shadow: 0 -8px 30px -6px rgba(31, 24, 21, 0.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
