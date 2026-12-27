@@ -28,14 +28,13 @@ import {
   CuisineCategory,
   MenuItem,
   NavTab,
-  ORDER_STAGES,
   OrderRecord,
+  OrderStatus,
   Restaurant,
 } from './types/food';
 import {
   calculateOrderPricing,
   generateUniqueOrderId,
-  getSimulatedRiderForOrder,
   normalizeStoredOrder,
 } from './utils/pricing';
 
@@ -328,8 +327,6 @@ export default function App() {
   };
 
   const handlePlaceOrder = (details: {
-    customerName: string;
-    customerPhone: string;
     address: string;
     paymentMethod: OrderRecord['paymentMethod'];
     promoCode?: string;
@@ -369,17 +366,13 @@ export default function App() {
         subtotal: authoritativePricing.subtotal,
         taxes: authoritativePricing.taxes,
         deliveryFee: authoritativePricing.deliveryFee,
-        platformFee: authoritativePricing.platformFee,
         discount: authoritativePricing.discount,
         total: authoritativePricing.total,
         promoCode: authoritativePricing.appliedPromo?.code,
-        customerName: details.customerName,
-        customerPhone: details.customerPhone,
         address: details.address,
         paymentMethod: details.paymentMethod,
-        status: 'Order placed',
-        etaMinutes: 28,
-        rider: getSimulatedRiderForOrder(newId),
+        status: 'Confirmed',
+        etaMinutes: 24,
       };
 
       setOrders((prev) => {
@@ -395,7 +388,7 @@ export default function App() {
       setActiveTab('orders');
       setConfirmedOrderId(newId);
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      showToast(`Demo order #${newId} placed!`);
+      showToast(`Order #${newId} placed successfully!`);
     } finally {
       window.setTimeout(() => {
         isSubmittingOrderRef.current = false;
@@ -405,17 +398,16 @@ export default function App() {
   };
 
   const handleAdvanceOrderStatus = (orderId: string) => {
-    const etaByStage = [28, 24, 18, 12, 6, 0];
+    const flow: OrderStatus[] = ['Confirmed', 'Preparing', 'Out for Delivery', 'Delivered'];
     setOrders((prev) =>
       prev.map((order) => {
         if (order.id !== orderId) return order;
-        const idx = ORDER_STAGES.indexOf(order.status);
-        const nextIdx = Math.min(ORDER_STAGES.length - 1, Math.max(0, idx) + 1);
-        const nextStatus = ORDER_STAGES[nextIdx];
+        const idx = flow.indexOf(order.status);
+        const nextStatus = flow[Math.min(flow.length - 1, idx + 1)];
         return {
           ...order,
           status: nextStatus,
-          etaMinutes: etaByStage[nextIdx] ?? 0,
+          etaMinutes: nextStatus === 'Delivered' ? 0 : Math.max(5, order.etaMinutes - 8),
         };
       }),
     );

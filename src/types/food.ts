@@ -59,8 +59,6 @@ export interface Restaurant {
   mapCoords: { x: number; y: number };
   offerText?: string;
   isPureVeg?: boolean;
-  isOpen: boolean;
-  availabilityText: string;
   featured?: boolean;
   visual: VisualAsset;
 }
@@ -99,24 +97,7 @@ export interface CartItem {
   spiceLevel?: 'Mild' | 'Medium' | 'Hot';
 }
 
-export const ORDER_STAGES = [
-  'Order placed',
-  'Restaurant accepted',
-  'Preparing food',
-  'Rider assigned',
-  'Picked up',
-  'Delivered',
-] as const;
-
-export type OrderStatus = (typeof ORDER_STAGES)[number];
-
-export interface SimulatedRider {
-  name: string;
-  vehicle: string;
-  plateNumber: string;
-  rating: number;
-  phoneLabel: string;
-}
+export type OrderStatus = 'Confirmed' | 'Preparing' | 'Out for Delivery' | 'Delivered';
 
 export interface OrderRecord {
   id: string;
@@ -125,17 +106,13 @@ export interface OrderRecord {
   subtotal: number;
   taxes: number;
   deliveryFee: number;
-  platformFee: number;
   discount: number;
   total: number;
   promoCode?: string;
-  customerName: string;
-  customerPhone: string;
   address: string;
   paymentMethod: 'UPI' | 'Cash on Delivery' | 'Card';
   status: OrderStatus;
   etaMinutes: number;
-  rider: SimulatedRider;
 }
 
 export interface AppNotification {

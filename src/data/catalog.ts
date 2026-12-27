@@ -9,7 +9,7 @@ import {
   Restaurant,
   VisualAsset,
 } from '../types/food';
-import { calculateOrderPricing, getSimulatedRiderForOrder } from '../utils/pricing';
+import { calculateOrderPricing } from '../utils/pricing';
 
 export const PHOTO_ASSETS = {
   biryaniHero: '/src/assets/images/hero_biryani_banner_1798219531570.jpg',
@@ -18,12 +18,6 @@ export const PHOTO_ASSETS = {
   woodfiredPizza: '/src/assets/images/dish_woodfired_pizza_1798219533707.jpg',
   chineseWok: '/src/assets/images/dish_chinese_hakka_noodles_1798219533438.jpg',
   masalaDosa: '/src/assets/images/dish_masala_dosa_combo_1798219534148.jpg',
-  gulabJamun: '/assets/aistudio/image_03f177f2.png',
-  chocoLava: '/src/assets/images/choco_lava_tart_1798373823431.jpg',
-  roseFalooda: '/src/assets/images/rose_falooda_glass_1798373824130.jpg',
-  mangoLassi: '/src/assets/images/mango_lassi_cup_1798373822992.jpg',
-  coldBrew: '/src/assets/images/hazelnut_cold_coffee_1798373823019.jpg',
-  masalaChai: '/src/assets/images/kulhad_masala_chai_1798373825295.jpg',
 };
 
 export const BERHAMPUR_AREAS = [
@@ -74,12 +68,12 @@ export const CATEGORY_ITEMS: { id: CuisineCategory; label: string; visual: Visua
   {
     id: 'Desserts',
     label: 'Desserts',
-    visual: { kind: 'photo', src: PHOTO_ASSETS.gulabJamun, objectPosition: 'center' },
+    visual: { kind: 'artwork', variant: 'gulab-jamun' },
   },
   {
     id: 'Beverages',
     label: 'Beverages',
-    visual: { kind: 'photo', src: PHOTO_ASSETS.mangoLassi, objectPosition: 'center' },
+    visual: { kind: 'artwork', variant: 'mango-lassi' },
   },
 ];
 
@@ -152,8 +146,6 @@ export const RESTAURANTS: Restaurant[] = [
     walkMinutes: 4,
     mapCoords: { x: 56, y: 24 },
     offerText: '20% OFF above ₹349',
-    isOpen: true,
-    availabilityText: 'Open now · Closes 11:30 PM',
     featured: true,
     visual: { kind: 'photo', src: PHOTO_ASSETS.biryaniHero, objectPosition: '68% 55%' },
   },
@@ -174,8 +166,6 @@ export const RESTAURANTS: Restaurant[] = [
     walkMinutes: 9,
     mapCoords: { x: 78, y: 36 },
     offerText: 'Free Masala Soda on Thalis',
-    isOpen: true,
-    availabilityText: 'Open now · Closes 11:00 PM',
     featured: true,
     visual: { kind: 'photo', src: PHOTO_ASSETS.indianThali, objectPosition: 'center' },
   },
@@ -196,8 +186,6 @@ export const RESTAURANTS: Restaurant[] = [
     walkMinutes: 12,
     mapCoords: { x: 74, y: 63 },
     offerText: 'Flat ₹75 OFF on 2 Pizzas',
-    isOpen: true,
-    availabilityText: 'Open now · Closes 11:30 PM',
     featured: true,
     visual: { kind: 'photo', src: PHOTO_ASSETS.woodfiredPizza, objectPosition: 'center' },
   },
@@ -218,8 +206,6 @@ export const RESTAURANTS: Restaurant[] = [
     walkMinutes: 6,
     mapCoords: { x: 24, y: 57 },
     offerText: 'Save 15% on Wok Combos',
-    isOpen: true,
-    availabilityText: 'Open now · Closes 11:00 PM',
     featured: true,
     visual: { kind: 'photo', src: PHOTO_ASSETS.chineseWok, objectPosition: 'center' },
   },
@@ -240,8 +226,6 @@ export const RESTAURANTS: Restaurant[] = [
     walkMinutes: 8,
     mapCoords: { x: 35, y: 34 },
     offerText: 'Up to 30% OFF Burger Meals',
-    isOpen: true,
-    availabilityText: 'Open now · Closes 11:45 PM',
     featured: true,
     visual: { kind: 'photo', src: PHOTO_ASSETS.burgerPromo, objectPosition: '80% 55%' },
   },
@@ -263,8 +247,6 @@ export const RESTAURANTS: Restaurant[] = [
     mapCoords: { x: 48, y: 40 },
     isPureVeg: true,
     offerText: 'Pure Veg · Filter Coffee Combo',
-    isOpen: true,
-    availabilityText: 'Open now · Closes 10:30 PM',
     featured: true,
     visual: { kind: 'photo', src: PHOTO_ASSETS.masalaDosa, objectPosition: 'center' },
   },
@@ -286,9 +268,7 @@ export const RESTAURANTS: Restaurant[] = [
     mapCoords: { x: 64, y: 48 },
     isPureVeg: true,
     offerText: 'Warm Mithai & Artisan Bakes',
-    isOpen: true,
-    availabilityText: 'Open now · Closes 10:45 PM',
-    visual: { kind: 'photo', src: PHOTO_ASSETS.gulabJamun, objectPosition: 'center' },
+    visual: { kind: 'photo', src: '/assets/aistudio/image_03f177f2.png', objectPosition: 'center' },
   },
   {
     id: 'rest-chilled',
@@ -308,9 +288,7 @@ export const RESTAURANTS: Restaurant[] = [
     mapCoords: { x: 42, y: 66 },
     isPureVeg: true,
     offerText: 'Buy 2 Coolers Get 15% OFF',
-    isOpen: true,
-    availabilityText: 'Open now · Closes 11:00 PM',
-    visual: { kind: 'photo', src: PHOTO_ASSETS.mangoLassi, objectPosition: 'center' },
+    visual: { kind: 'artwork', variant: 'mango-lassi' },
   },
 ];
 
@@ -679,7 +657,7 @@ export const MENU_ITEMS: MenuItem[] = [
     badge: 'BESTSELLER',
     badgeTone: 'crimson',
     prepTime: '18 min',
-    visual: { kind: 'photo', src: PHOTO_ASSETS.gulabJamun, objectPosition: 'center' },
+    visual: { kind: 'photo', src: '/assets/aistudio/Gulab-Jamun_2791c6e2.png', objectPosition: 'center' },
   },
   {
     id: 'item-choco-lava',
@@ -697,7 +675,7 @@ export const MENU_ITEMS: MenuItem[] = [
     badge: 'POPULAR',
     badgeTone: 'amber',
     prepTime: '20 min',
-    visual: { kind: 'photo', src: PHOTO_ASSETS.chocoLava, objectPosition: 'center' },
+    visual: { kind: 'artwork', variant: 'choco-lava' },
   },
   {
     id: 'item-rose-falooda',
@@ -712,7 +690,7 @@ export const MENU_ITEMS: MenuItem[] = [
     reviewCount: 118,
     isVeg: true,
     prepTime: '18 min',
-    visual: { kind: 'photo', src: PHOTO_ASSETS.roseFalooda, objectPosition: 'center' },
+    visual: { kind: 'artwork', variant: 'rose-falooda' },
   },
 
   // Chilled & Brewed (Beverages)
@@ -732,7 +710,7 @@ export const MENU_ITEMS: MenuItem[] = [
     badge: 'POPULAR',
     badgeTone: 'amber',
     prepTime: '12 min',
-    visual: { kind: 'photo', src: PHOTO_ASSETS.mangoLassi, objectPosition: 'center' },
+    visual: { kind: 'artwork', variant: 'mango-lassi' },
   },
   {
     id: 'item-cold-brew',
@@ -750,7 +728,7 @@ export const MENU_ITEMS: MenuItem[] = [
     badge: 'SAVE 15%',
     badgeTone: 'orange',
     prepTime: '12 min',
-    visual: { kind: 'photo', src: PHOTO_ASSETS.coldBrew, objectPosition: 'center' },
+    visual: { kind: 'artwork', variant: 'cold-brew' },
   },
   {
     id: 'item-masala-chai',
@@ -765,7 +743,7 @@ export const MENU_ITEMS: MenuItem[] = [
     reviewCount: 226,
     isVeg: true,
     prepTime: '14 min',
-    visual: { kind: 'photo', src: PHOTO_ASSETS.masalaChai, objectPosition: 'center' },
+    visual: { kind: 'artwork', variant: 'masala-chai' },
   },
 ];
 
@@ -840,17 +818,13 @@ export const INITIAL_ORDERS: OrderRecord[] = [
     subtotal: demoPricing1.subtotal,
     taxes: demoPricing1.taxes,
     deliveryFee: demoPricing1.deliveryFee,
-    platformFee: demoPricing1.platformFee,
     discount: demoPricing1.discount,
     total: demoPricing1.total,
     promoCode: demoPricing1.appliedPromo?.code,
-    customerName: 'Aarav Patnaik',
-    customerPhone: '9861045210',
     address: 'Plot 14, Lane 3, Courtpeta, Berhampur',
     paymentMethod: 'UPI',
-    status: 'Picked up',
+    status: 'Out for Delivery',
     etaMinutes: 11,
-    rider: getSimulatedRiderForOrder('QP-8412'),
   },
   {
     id: 'QP-7903',
@@ -859,17 +833,13 @@ export const INITIAL_ORDERS: OrderRecord[] = [
     subtotal: demoPricing2.subtotal,
     taxes: demoPricing2.taxes,
     deliveryFee: demoPricing2.deliveryFee,
-    platformFee: demoPricing2.platformFee,
     discount: demoPricing2.discount,
     total: demoPricing2.total,
     promoCode: demoPricing2.appliedPromo?.code,
-    customerName: 'Aarav Patnaik',
-    customerPhone: '9861045210',
     address: 'Plot 14, Lane 3, Courtpeta, Berhampur',
     paymentMethod: 'Cash on Delivery',
     status: 'Delivered',
     etaMinutes: 0,
-    rider: getSimulatedRiderForOrder('QP-7903'),
   },
 ];
 

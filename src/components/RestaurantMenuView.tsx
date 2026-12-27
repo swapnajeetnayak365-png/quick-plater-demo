@@ -53,20 +53,11 @@ export const RestaurantMenuView: React.FC<RestaurantMenuViewProps> = ({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#EBEBEF] qp-soft-shadow text-[13px] font-semibold text-[#141416] hover:bg-[#F8F8FA] active:scale-95 transition"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white qp-soft-shadow text-[13px] font-semibold text-[#1F1815] hover:bg-[#FFF9F3] active:scale-95 transition"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to restaurants</span>
         </button>
-
-        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#EBEBEF] text-[12px] font-semibold text-[#141416]">
-          <span
-            className={`w-2 h-2 rounded-full ${
-              restaurant.isOpen ? 'bg-[#1B8A3C]' : 'bg-[#71717A]'
-            }`}
-          />
-          {restaurant.availabilityText}
-        </span>
       </div>
 
       {/* Restaurant Hero Summary Card */}

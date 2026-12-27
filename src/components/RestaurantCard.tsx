@@ -29,14 +29,6 @@ export const RestaurantCard: React.FC<RestaurantCardProps> = ({
           roundedClass="rounded-2xl"
           className="w-full h-full"
         />
-        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-white/95 shadow-xs text-[10px] font-bold inline-flex items-center gap-1 text-[#141416]">
-          <span
-            className={`w-1.5 h-1.5 rounded-full ${
-              restaurant.isOpen ? 'bg-[#1B8A3C]' : 'bg-[#71717A]'
-            }`}
-          />
-          {restaurant.isOpen ? 'Open now' : 'Closed'}
-        </span>
         <span className="absolute bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-white/95 shadow-sm text-[10.5px] font-semibold text-[#141416] whitespace-nowrap tabular-nums">
           {restaurant.distanceKm.toFixed(1)}km · {restaurant.deliveryTime}
         </span>
