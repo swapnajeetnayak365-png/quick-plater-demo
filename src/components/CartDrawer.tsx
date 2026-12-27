@@ -1,5 +1,18 @@
-import React, { useEffect, useState } from 'react';
-import { CheckCircle2, MapPin, Minus, Plus, ShoppingBag, Tag, Trash2, X } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  CheckCircle2,
+  MapPin,
+  Minus,
+  Phone,
+  Plus,
+  ShieldCheck,
+  ShoppingBag,
+  Store,
+  Tag,
+  Trash2,
+  User,
+  X,
+} from 'lucide-react';
 import { PROMO_OFFERS } from '../data/catalog';
 import { CartItem, OrderRecord } from '../types/food';
 import {
@@ -21,6 +34,8 @@ interface CartDrawerProps {
   onApplyPromoCode: (code: string) => void;
   isSubmitting: boolean;
   onPlaceOrder: (details: {
+    customerName: string;
+    customerPhone: string;
     address: string;
     paymentMethod: OrderRecord['paymentMethod'];
     promoCode?: string;
@@ -41,10 +56,17 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   onPlaceOrder,
 }) => {
   const [promoInput, setPromoInput] = useState(appliedPromoCode);
+  const [customerName, setCustomerName] = useState('Aarav Patnaik');
+  const [customerPhone, setCustomerPhone] = useState('9861045210');
   const [addressDetail, setAddressDetail] = useState(`Plot 14, Lane 3, ${selectedArea}`);
   const [addressTouched, setAddressTouched] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<OrderRecord['paymentMethod']>('UPI');
   const [promoError, setPromoError] = useState('');
+  const [validationErrors, setValidationErrors] = useState<{
+    name?: string;
+    phone?: string;
+    address?: string;
+  }>({});
 
   useEffect(() => {
     setPromoInput(appliedPromoCode);
@@ -57,10 +79,16 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     }
   }, [selectedArea, addressTouched]);
 
+  const kitchenNames = useMemo(
+    () => Array.from(new Set(items.map((entry) => entry.item.restaurantName))),
+    [items],
+  );
+
   if (!isOpen) return null;
 
   const pricing = calculateOrderPricing(items, PROMO_OFFERS, appliedPromoCode);
-  const { itemCount, subtotal, discount, taxes, deliveryFee, total, appliedPromo } = pricing;
+  const { itemCount, subtotal, discount, taxes, deliveryFee, platformFee, total, appliedPromo } =
+    pricing;
 
   const handleApplyPromo = (codeToApply: string) => {
     const cleaned = codeToApply.trim().toUpperCase();
@@ -83,12 +111,42 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     onApplyPromoCode(found.code);
   };
 
+  const handleCheckoutSubmit = () => {
+    if (isSubmitting || items.length === 0) return;
+
+    const trimmedName = customerName.trim();
+    const cleanedPhone = customerPhone.replace(/\D/g, '');
+    const trimmedAddress = addressDetail.trim();
+    const errors: { name?: string; phone?: string; address?: string } = {};
+
+    if (trimmedName.length < 2) {
+      errors.name = 'Please enter customer name (min 2 chars).';
+    }
+    if (!/^\d{10}$/.test(cleanedPhone)) {
+      errors.phone = 'Enter a valid 10-digit demo mobile number.';
+    }
+    if (trimmedAddress.length < 8) {
+      errors.address = 'Enter a complete street/area address in Berhampur.';
+    }
+
+    setValidationErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+
+    onPlaceOrder({
+      customerName: trimmedName,
+      customerPhone: cleanedPhone,
+      address: trimmedAddress,
+      paymentMethod,
+      promoCode: appliedPromo?.code,
+    });
+  };
+
   return (
     <div
       className="fixed inset-0 z-50 flex justify-end bg-black/45 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
-      aria-label="Your cart"
+      aria-label="Your cart and demo checkout"
       onClick={onClose}
     >
       <aside
@@ -96,16 +154,16 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         className="w-full max-w-md bg-[#F8F8FA] h-full flex flex-col shadow-2xl"
       >
         {/* Drawer Header */}
-        <div className="px-5 py-4 bg-white border-b border-[#F2E7DC] flex items-center justify-between">
+        <div className="px-5 py-4 bg-white border-b border-[#EBEBEF] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-2xl bg-[#F8F8FA] text-[#F25B24] flex items-center justify-center">
+            <span className="w-9 h-9 rounded-2xl bg-[#FFF3EE] text-[#F25B24] flex items-center justify-center">
               <ShoppingBag className="w-4.5 h-4.5" />
             </span>
             <div>
-              <h2 className="font-display font-extrabold text-[17px] text-[#1F1815]">
+              <h2 className="font-display font-extrabold text-[17px] text-[#141416]">
                 Your Platter
               </h2>
-              <p className="text-[11.5px] text-[#786860]">
+              <p className="text-[11.5px] text-[#71717A]">
                 {itemCount} {itemCount === 1 ? 'item' : 'items'} · {selectedArea}
               </p>
             </div>
@@ -117,7 +175,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 type="button"
                 onClick={onClearCart}
                 disabled={isSubmitting}
-                className="text-[12px] font-semibold text-[#786860] hover:text-[#B82914] px-2 py-1 disabled:opacity-50"
+                className="text-[12px] font-semibold text-[#71717A] hover:text-[#C93B2B] px-2 py-1 disabled:opacity-50"
               >
                 Clear
               </button>
@@ -126,7 +184,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close cart"
-              className="w-9 h-9 rounded-full bg-[#F8F8FA] text-[#1F1815] flex items-center justify-center hover:bg-[#FCE6D2]"
+              className="w-9 h-9 rounded-full bg-[#F3F3F6] text-[#141416] flex items-center justify-center hover:bg-[#EAEAEF]"
             >
               <X className="w-4.5 h-4.5" />
             </button>
@@ -139,16 +197,16 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             <div className="w-20 h-20 rounded-full bg-white qp-card-shadow flex items-center justify-center text-[#F25B24] mb-4">
               <ShoppingBag className="w-9 h-9" />
             </div>
-            <h3 className="font-display font-bold text-[18px] text-[#1F1815]">
+            <h3 className="font-display font-bold text-[18px] text-[#141416]">
               Your platter is empty
             </h3>
-            <p className="text-[13.5px] text-[#786860] mt-1.5 max-w-xs">
+            <p className="text-[13.5px] text-[#71717A] mt-1.5 max-w-xs">
               Explore biryani, crispy dosas, wood-fired pizzas, and desserts from Berhampur’s best kitchens.
             </p>
             <button
               type="button"
               onClick={onClose}
-              className="mt-5 px-6 py-2.5 rounded-full bg-[#F25B24] hover:bg-[#CC3D16] text-white font-semibold text-[13.5px] shadow-sm"
+              className="mt-5 px-6 py-2.5 rounded-full bg-[#F25B24] hover:bg-[#D94814] text-white font-semibold text-[13.5px] shadow-sm"
             >
               Browse Dishes
             </button>
@@ -156,31 +214,42 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         ) : (
           <>
             <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
-              {/* Free Delivery Progress */}
-              <div className="bg-white rounded-2xl p-3.5 qp-soft-shadow">
-                <p className="text-[12.5px] font-semibold text-[#1F1815]">
-                  {subtotal >= FREE_DELIVERY_THRESHOLD ? (
-                    <span className="text-[#1B8A3C] inline-flex items-center gap-1.5">
-                      <CheckCircle2 className="w-4 h-4" />
-                      Free delivery unlocked for Berhampur!
+              {/* Multi-Restaurant Platter Notice + Free Delivery Progress */}
+              <div className="bg-white rounded-2xl p-3.5 border border-[#EBEBEF] qp-soft-shadow space-y-2.5">
+                {kitchenNames.length > 1 && (
+                  <div className="flex items-center gap-2 text-[12px] font-semibold text-[#141416] bg-[#FFF3EE] px-3 py-1.5 rounded-xl">
+                    <Store className="w-3.5 h-3.5 text-[#F25B24] shrink-0" />
+                    <span className="truncate">
+                      Multi-kitchen platter ({kitchenNames.length} kitchens combined)
                     </span>
-                  ) : (
-                    <span>
-                      Add{' '}
-                      <strong className="text-[#F25B24] tabular-nums">
-                        ₹{FREE_DELIVERY_THRESHOLD - subtotal}
-                      </strong>{' '}
-                      more for FREE delivery
-                    </span>
-                  )}
-                </p>
-                <div className="mt-2 h-1.5 rounded-full bg-[#F5E7DA] overflow-hidden">
-                  <div
-                    className="h-full bg-[#F25B24] rounded-full transition-all duration-300"
-                    style={{
-                      width: `${Math.min(100, Math.round((subtotal / FREE_DELIVERY_THRESHOLD) * 100))}%`,
-                    }}
-                  />
+                  </div>
+                )}
+
+                <div>
+                  <p className="text-[12.5px] font-semibold text-[#141416]">
+                    {subtotal >= FREE_DELIVERY_THRESHOLD ? (
+                      <span className="text-[#1B8A3C] inline-flex items-center gap-1.5">
+                        <CheckCircle2 className="w-4 h-4" />
+                        Free delivery unlocked for Berhampur!
+                      </span>
+                    ) : (
+                      <span>
+                        Add{' '}
+                        <strong className="text-[#F25B24] tabular-nums">
+                          ₹{FREE_DELIVERY_THRESHOLD - subtotal}
+                        </strong>{' '}
+                        more for FREE delivery
+                      </span>
+                    )}
+                  </p>
+                  <div className="mt-2 h-1.5 rounded-full bg-[#EFEFF3] overflow-hidden">
+                    <div
+                      className="h-full bg-[#F25B24] rounded-full transition-all duration-300"
+                      style={{
+                        width: `${Math.min(100, Math.round((subtotal / FREE_DELIVERY_THRESHOLD) * 100))}%`,
+                      }}
+                    />
+                  </div>
                 </div>
               </div>
 
@@ -191,9 +260,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   return (
                     <div
                       key={entry.key}
-                      className="bg-white rounded-2xl p-3 qp-soft-shadow flex items-center gap-3"
+                      className="bg-white rounded-2xl p-3 border border-[#EBEBEF] qp-soft-shadow flex items-center gap-3"
                     >
-                      <div className="w-16 h-16 rounded-xl overflow-hidden bg-[#FAF6F2] shrink-0">
+                      <div className="w-16 h-16 rounded-xl overflow-hidden bg-[#F4F4F6] shrink-0">
                         <DishVisual
                           visual={entry.item.visual}
                           alt={entry.item.name}
@@ -206,11 +275,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         <p className="text-[11px] font-semibold text-[#F25B24] truncate">
                           {entry.item.restaurantName}
                         </p>
-                        <h4 className="font-display font-bold text-[14px] text-[#1F1815] truncate">
+                        <h4 className="font-display font-bold text-[14px] text-[#141416] truncate">
                           {entry.item.name}
                         </h4>
                         {(entry.spiceLevel || entry.selectedAddOns.length > 0) && (
-                          <p className="text-[11px] text-[#786860] truncate">
+                          <p className="text-[11px] text-[#71717A] truncate">
                             {[
                               entry.spiceLevel ? `${entry.spiceLevel} Spice` : null,
                               ...entry.selectedAddOns.map((a) => `+ ${a.name} (₹${a.price})`),
@@ -219,7 +288,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                               .join(' · ')}
                           </p>
                         )}
-                        <p className="font-display font-extrabold text-[14px] text-[#1F1815] mt-1 tabular-nums">
+                        <p className="font-display font-extrabold text-[14px] text-[#141416] mt-1 tabular-nums">
                           ₹{lineTotal}
                         </p>
                       </div>
@@ -230,21 +299,21 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                           onClick={() => onRemoveItem(entry.key)}
                           disabled={isSubmitting}
                           aria-label={`Remove ${entry.item.name}`}
-                          className="text-[#9A8A82] hover:text-[#B82914] disabled:opacity-50"
+                          className="text-[#8E8E98] hover:text-[#C93B2B] disabled:opacity-50"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
-                        <div className="flex items-center gap-1.5 bg-[#F8F8FA] rounded-full px-1.5 py-1">
+                        <div className="flex items-center gap-1.5 bg-[#F4F4F7] rounded-full px-1.5 py-1">
                           <button
                             type="button"
                             onClick={() => onUpdateQty(entry.key, -1)}
                             disabled={isSubmitting}
                             aria-label="Decrease quantity"
-                            className="w-6 h-6 rounded-full bg-white text-[#1F1815] flex items-center justify-center shadow-xs disabled:opacity-50"
+                            className="w-6 h-6 rounded-full bg-white text-[#141416] flex items-center justify-center shadow-xs disabled:opacity-50"
                           >
                             <Minus className="w-3 h-3" />
                           </button>
-                          <span className="text-[12.5px] font-bold text-[#1F1815] tabular-nums min-w-[16px] text-center">
+                          <span className="text-[12.5px] font-bold text-[#141416] tabular-nums min-w-[16px] text-center">
                             {entry.quantity}
                           </span>
                           <button
@@ -264,10 +333,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </div>
 
               {/* Promo Code Box */}
-              <div className="bg-white rounded-2xl p-3.5 qp-soft-shadow space-y-2.5">
+              <div className="bg-white rounded-2xl p-3.5 border border-[#EBEBEF] qp-soft-shadow space-y-2.5">
                 <div className="flex items-center gap-2">
                   <Tag className="w-4 h-4 text-[#F25B24]" />
-                  <span className="text-[13px] font-bold text-[#1F1815]">Apply Promo Code</span>
+                  <span className="text-[13px] font-bold text-[#141416]">Apply Promo Code</span>
                 </div>
                 <div className="flex gap-2">
                   <input
@@ -275,17 +344,17 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     value={promoInput}
                     onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
                     placeholder="Enter BERHAMPUR30"
-                    className="flex-1 h-10 px-3.5 rounded-xl bg-[#F8F8FA] text-[13px] font-semibold text-[#1F1815] placeholder:text-[#9A8A82] focus:outline-none focus:ring-2 focus:ring-[#F25B24]/40"
+                    className="flex-1 h-10 px-3.5 rounded-xl bg-[#F8F8FA] text-[13px] font-semibold text-[#141416] placeholder:text-[#8E8E98] focus:outline-none focus:ring-2 focus:ring-[#F25B24]/40"
                   />
                   <button
                     type="button"
                     onClick={() => handleApplyPromo(promoInput)}
-                    className="px-4 h-10 rounded-xl bg-[#1F1815] hover:bg-[#352A25] text-white text-[12.5px] font-semibold"
+                    className="px-4 h-10 rounded-xl bg-[#141416] hover:bg-[#2A2A2F] text-white text-[12.5px] font-semibold"
                   >
                     Apply
                   </button>
                 </div>
-                {promoError && <p className="text-[11.5px] text-[#B82914]">{promoError}</p>}
+                {promoError && <p className="text-[11.5px] text-[#C93B2B]">{promoError}</p>}
                 {appliedPromo && discount > 0 && (
                   <div className="flex items-center justify-between text-[12px] font-semibold text-[#1B8A3C] tabular-nums">
                     <span>
@@ -294,7 +363,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     <button
                       type="button"
                       onClick={() => handleApplyPromo('')}
-                      className="text-[#786860] hover:text-[#B82914] underline"
+                      className="text-[#71717A] hover:text-[#C93B2B] underline"
                     >
                       Remove
                     </button>
@@ -309,7 +378,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors ${
                         appliedPromo?.code === offer.code
                           ? 'bg-[#F25B24] text-white'
-                          : 'bg-[#F8F8FA] text-[#5D5049] hover:bg-[#FCE6D2]'
+                          : 'bg-[#F3F3F6] text-[#52525B] hover:bg-[#EAEAEF]'
                       }`}
                     >
                       {offer.code}
@@ -318,12 +387,76 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </div>
               </div>
 
-              {/* Delivery Address & Payment */}
-              <div className="bg-white rounded-2xl p-3.5 qp-soft-shadow space-y-3">
+              {/* Customer Details, Delivery Address & Demo Payment */}
+              <div className="bg-white rounded-2xl p-3.5 border border-[#EBEBEF] qp-soft-shadow space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label
+                      htmlFor="qp-customer-name"
+                      className="flex items-center gap-1.5 text-[12px] font-bold text-[#141416] mb-1"
+                    >
+                      <User className="w-3.5 h-3.5 text-[#F25B24]" />
+                      Customer Name
+                    </label>
+                    <input
+                      id="qp-customer-name"
+                      type="text"
+                      value={customerName}
+                      onChange={(e) => {
+                        setCustomerName(e.target.value);
+                        if (validationErrors.name) {
+                          setValidationErrors((prev) => ({ ...prev, name: undefined }));
+                        }
+                      }}
+                      placeholder="Full name"
+                      className={`w-full h-10 px-3 rounded-xl bg-[#F8F8FA] text-[13px] text-[#141416] focus:outline-none focus:ring-2 ${
+                        validationErrors.name
+                          ? 'ring-2 ring-[#C93B2B]/60'
+                          : 'focus:ring-[#F25B24]/40'
+                      }`}
+                    />
+                    {validationErrors.name && (
+                      <p className="text-[11px] text-[#C93B2B] mt-1">{validationErrors.name}</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="qp-customer-phone"
+                      className="flex items-center gap-1.5 text-[12px] font-bold text-[#141416] mb-1"
+                    >
+                      <Phone className="w-3.5 h-3.5 text-[#F25B24]" />
+                      Mobile Number
+                    </label>
+                    <input
+                      id="qp-customer-phone"
+                      type="tel"
+                      inputMode="numeric"
+                      maxLength={10}
+                      value={customerPhone}
+                      onChange={(e) => {
+                        setCustomerPhone(e.target.value.replace(/\D/g, ''));
+                        if (validationErrors.phone) {
+                          setValidationErrors((prev) => ({ ...prev, phone: undefined }));
+                        }
+                      }}
+                      placeholder="10-digit mobile"
+                      className={`w-full h-10 px-3 rounded-xl bg-[#F8F8FA] text-[13px] text-[#141416] tabular-nums focus:outline-none focus:ring-2 ${
+                        validationErrors.phone
+                          ? 'ring-2 ring-[#C93B2B]/60'
+                          : 'focus:ring-[#F25B24]/40'
+                      }`}
+                    />
+                    {validationErrors.phone && (
+                      <p className="text-[11px] text-[#C93B2B] mt-1">{validationErrors.phone}</p>
+                    )}
+                  </div>
+                </div>
+
                 <div>
                   <label
                     htmlFor="qp-address"
-                    className="flex items-center gap-1.5 text-[12.5px] font-bold text-[#1F1815] mb-1.5"
+                    className="flex items-center gap-1.5 text-[12px] font-bold text-[#141416] mb-1"
                   >
                     <MapPin className="w-3.5 h-3.5 text-[#F25B24]" />
                     Delivery Address (Berhampur, Odisha)
@@ -335,13 +468,30 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     onChange={(e) => {
                       setAddressTouched(true);
                       setAddressDetail(e.target.value);
+                      if (validationErrors.address) {
+                        setValidationErrors((prev) => ({ ...prev, address: undefined }));
+                      }
                     }}
-                    className="w-full h-10 px-3.5 rounded-xl bg-[#F8F8FA] text-[13px] text-[#1F1815] focus:outline-none focus:ring-2 focus:ring-[#F25B24]/40"
+                    placeholder="House/Plot, Street, Area in Berhampur"
+                    className={`w-full h-10 px-3.5 rounded-xl bg-[#F8F8FA] text-[13px] text-[#141416] focus:outline-none focus:ring-2 ${
+                      validationErrors.address
+                        ? 'ring-2 ring-[#C93B2B]/60'
+                        : 'focus:ring-[#F25B24]/40'
+                    }`}
                   />
+                  {validationErrors.address && (
+                    <p className="text-[11px] text-[#C93B2B] mt-1">{validationErrors.address}</p>
+                  )}
                 </div>
 
                 <div>
-                  <p className="text-[12.5px] font-bold text-[#1F1815] mb-1.5">Payment Method</p>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <p className="text-[12px] font-bold text-[#141416]">Demo Payment Method</p>
+                    <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-[#1B8A3C]">
+                      <ShieldCheck className="w-3 h-3" />
+                      Simulated Checkout
+                    </span>
+                  </div>
                   <div className="grid grid-cols-3 gap-2">
                     {(['UPI', 'Cash on Delivery', 'Card'] as const).map((method) => (
                       <button
@@ -351,7 +501,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         className={`py-2 px-2 rounded-xl text-[11.5px] font-semibold transition-colors ${
                           paymentMethod === method
                             ? 'bg-[#F25B24] text-white'
-                            : 'bg-[#F8F8FA] text-[#4A3F3A] hover:bg-[#FCE6D2]'
+                            : 'bg-[#F3F3F6] text-[#52525B] hover:bg-[#EAEAEF]'
                         }`}
                       >
                         {method}
@@ -363,9 +513,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             </div>
 
             {/* Bill Summary & Place Order CTA */}
-            <div className="p-4 bg-white border-t border-[#F2E7DC] space-y-3">
+            <div className="p-4 bg-white border-t border-[#EBEBEF] space-y-3">
               <div className="space-y-1.5 text-[13px] tabular-nums">
-                <div className="flex justify-between text-[#5D5049]">
+                <div className="flex justify-between text-[#52525B]">
                   <span>Item Subtotal</span>
                   <span>₹{subtotal}</span>
                 </div>
@@ -375,17 +525,21 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     <span>-₹{discount}</span>
                   </div>
                 )}
-                <div className="flex justify-between text-[#5D5049]">
+                <div className="flex justify-between text-[#52525B]">
                   <span>Taxes & Charges (5% GST)</span>
                   <span>₹{taxes}</span>
                 </div>
-                <div className="flex justify-between text-[#5D5049]">
+                <div className="flex justify-between text-[#52525B]">
+                  <span>Platform Fee</span>
+                  <span>₹{platformFee}</span>
+                </div>
+                <div className="flex justify-between text-[#52525B]">
                   <span>Delivery Fee</span>
                   <span className={deliveryFee === 0 ? 'text-[#1B8A3C] font-semibold' : ''}>
                     {deliveryFee === 0 ? 'FREE' : `₹${deliveryFee}`}
                   </span>
                 </div>
-                <div className="flex justify-between text-[16px] font-display font-extrabold text-[#1F1815] pt-1.5 border-t border-[#F4EAE0]">
+                <div className="flex justify-between text-[16px] font-display font-extrabold text-[#141416] pt-1.5 border-t border-[#EBEBEF]">
                   <span>To Pay</span>
                   <span>₹{total}</span>
                 </div>
@@ -394,16 +548,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               <button
                 type="button"
                 disabled={isSubmitting || items.length === 0}
-                onClick={() =>
-                  onPlaceOrder({
-                    address: addressDetail.trim() || selectedArea,
-                    paymentMethod,
-                    promoCode: appliedPromo?.code,
-                  })
-                }
-                className="w-full h-12 rounded-full bg-[#E84B20] hover:bg-[#CC3D16] disabled:bg-[#E84B20]/60 disabled:cursor-not-allowed text-white font-bold text-[15px] shadow-md active:scale-[0.99] transition-all tabular-nums"
+                onClick={handleCheckoutSubmit}
+                className="w-full h-12 rounded-full bg-[#F25B24] hover:bg-[#D94814] disabled:bg-[#F25B24]/60 disabled:cursor-not-allowed text-white font-bold text-[15px] shadow-md active:scale-[0.99] transition-all tabular-nums"
               >
-                {isSubmitting ? 'Placing Order...' : `Place Order · ₹${total}`}
+                {isSubmitting ? 'Placing Order...' : `Place Demo Order · ₹${total}`}
               </button>
             </div>
           </>
