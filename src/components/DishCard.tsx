@@ -7,6 +7,7 @@ interface DishCardProps {
   item: MenuItem;
   isFavorite: boolean;
   quantityInCart: number;
+  distanceLabel?: string;
   onToggleFavorite: (itemId: string) => void;
   onQuickAdd: (item: MenuItem) => void;
   onIncrement: (item: MenuItem) => void;
@@ -19,6 +20,7 @@ export const DishCard: React.FC<DishCardProps> = ({
   item,
   isFavorite,
   quantityInCart,
+  distanceLabel,
   onToggleFavorite,
   onQuickAdd,
   onIncrement,
@@ -26,22 +28,15 @@ export const DishCard: React.FC<DishCardProps> = ({
   onSelectDish,
   compactWidth = false,
 }) => {
-  const badgeColorClass =
-    item.badgeTone === 'crimson'
-      ? 'bg-[#9E1C11] text-white'
-      : item.badgeTone === 'amber'
-        ? 'bg-[#E99B1A] text-[#1F1815]'
-        : 'bg-[#E84B20] text-white';
-
   return (
     <article
-      className={`group bg-white rounded-[22px] p-3 qp-card-shadow hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between ${
+      className={`group bg-white rounded-[20px] p-2.5 border border-[#EFEFF3] qp-card-shadow hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between ${
         compactWidth ? 'w-[172px] sm:w-[210px] md:w-auto shrink-0' : 'w-full'
       }`}
     >
       <div>
-        {/* Image Frame */}
-        <div className="relative aspect-[4/3] rounded-2xl bg-[#FAF6F2] overflow-hidden">
+        {/* Image Container with Floating Bottom Pill */}
+        <div className="relative aspect-[4/3] rounded-2xl bg-[#F4F4F6] overflow-hidden">
           <button
             type="button"
             onClick={() => onSelectDish(item)}
@@ -56,14 +51,6 @@ export const DishCard: React.FC<DishCardProps> = ({
             />
           </button>
 
-          {item.badge && (
-            <span
-              className={`absolute top-2 left-2 px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold tracking-wide uppercase pointer-events-none ${badgeColorClass}`}
-            >
-              {item.badge}
-            </span>
-          )}
-
           <button
             type="button"
             onClick={(e) => {
@@ -71,104 +58,77 @@ export const DishCard: React.FC<DishCardProps> = ({
               onToggleFavorite(item.id);
             }}
             aria-label={isFavorite ? `Remove ${item.name} from favorites` : `Save ${item.name} to favorites`}
-            className="absolute top-2 right-2 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/95 shadow-sm flex items-center justify-center text-[#786860] hover:text-[#E84B20] active:scale-90 transition"
+            className="absolute top-2 right-2 w-7 h-7 rounded-full bg-white/95 shadow-xs flex items-center justify-center text-[#71717A] hover:text-[#F25B24] active:scale-90 transition"
           >
             <Heart
-              className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${
-                isFavorite ? 'fill-[#E84B20] text-[#E84B20]' : ''
+              className={`w-3.5 h-3.5 ${
+                isFavorite ? 'fill-[#F25B24] text-[#F25B24]' : ''
               }`}
             />
           </button>
+
+          <span className="absolute bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-white/95 shadow-sm text-[10px] sm:text-[10.5px] font-semibold text-[#141416] whitespace-nowrap pointer-events-none tabular-nums">
+            {distanceLabel ?? item.prepTime}
+          </span>
         </div>
 
-        {/* Dish Text Content */}
+        {/* Title & Metadata */}
         <button
           type="button"
           onClick={() => onSelectDish(item)}
-          className="w-full text-left mt-2.5 focus:outline-none"
+          className="w-full text-left mt-2.5 px-0.5 focus:outline-none"
         >
-          <div className="flex items-center gap-1.5">
-            <span
-              aria-label={item.isVeg ? 'Vegetarian' : 'Non-vegetarian'}
-              className={`w-3 h-3 rounded-[3px] border flex items-center justify-center shrink-0 ${
-                item.isVeg ? 'border-[#1B8A3C]' : 'border-[#B92B1F]'
-              }`}
-            >
-              <span
-                className={`w-1.5 h-1.5 rounded-full ${
-                  item.isVeg ? 'bg-[#1B8A3C]' : 'bg-[#B92B1F]'
-                }`}
-              />
-            </span>
-            <h3 className="font-display font-bold text-[13.5px] sm:text-[15px] text-[#1F1815] leading-snug truncate">
-              {item.name}
-            </h3>
+          <h3 className="font-display font-bold text-[14px] sm:text-[15px] text-[#141416] leading-snug truncate">
+            {item.name}
+          </h3>
+
+          <div className="flex items-center gap-1 mt-1 text-[11px] sm:text-[11.5px] text-[#71717A] tabular-nums truncate">
+            <Star className="w-3 h-3 fill-[#F25B24] text-[#F25B24] shrink-0" />
+            <span className="font-semibold text-[#141416]">{item.rating.toFixed(1)}</span>
+            <span>({item.reviewCount})</span>
+            <span aria-hidden="true">·</span>
+            <span className="font-bold text-[#141416]">₹{item.price}</span>
+            {item.originalPrice && (
+              <span className="line-through text-[#A1A1AA]">₹{item.originalPrice}</span>
+            )}
           </div>
 
-          <p className="text-[11px] sm:text-[12px] text-[#786860] truncate mt-0.5">
-            {item.restaurantName} · {item.subtitle}
+          <p className="text-[11px] text-[#71717A] truncate mt-0.5">
+            {item.restaurantName}
           </p>
-
-          <div className="flex items-center gap-1 mt-1.5">
-            <div className="flex items-center gap-0.5 text-[#EAA01A]" aria-hidden="true">
-              <Star className="w-3 h-3 fill-[#EAA01A]" />
-              <Star className="w-3 h-3 fill-[#EAA01A]" />
-              <Star className="w-3 h-3 fill-[#EAA01A]" />
-              <Star className="w-3 h-3 fill-[#EAA01A]" />
-              <Star className="w-3 h-3 fill-[#EAA01A] opacity-55" />
-            </div>
-            <span className="text-[11px] font-semibold text-[#1F1815] tabular-nums">
-              {item.rating.toFixed(1)}
-            </span>
-            <span className="text-[11px] text-[#786860] tabular-nums">
-              ({item.reviewCount})
-            </span>
-          </div>
         </button>
       </div>
 
-      {/* Price & Add Button Row */}
-      <div className="flex items-center justify-between gap-2 mt-3 pt-1">
-        <div className="flex items-baseline gap-1.5 min-w-0">
-          <span className="font-display font-extrabold text-[16px] sm:text-[17px] text-[#1F1815] tabular-nums">
-            ₹{item.price}
-          </span>
-          {item.originalPrice && (
-            <span className="text-[11px] text-[#9A8A82] line-through tabular-nums">
-              ₹{item.originalPrice}
-            </span>
-          )}
-        </div>
-
+      {/* Full-width Orange Pill Button matching reference */}
+      <div className="mt-2.5 pt-0.5">
         {quantityInCart === 0 ? (
           <button
             type="button"
             onClick={() => onQuickAdd(item)}
-            aria-label={`Add ${item.name} to cart`}
-            className="w-8 h-8 rounded-full bg-[#E84B20] hover:bg-[#CC3D16] text-white flex items-center justify-center shadow-sm active:scale-90 transition-all shrink-0"
+            className="w-full h-9 rounded-full bg-[#F25B24] hover:bg-[#D94814] text-white font-semibold text-[12.5px] shadow-xs active:scale-[0.98] transition-all"
           >
-            <Plus className="w-4 h-4 stroke-[2.5]" />
+            Add to Order
           </button>
         ) : (
-          <div className="flex items-center gap-1.5 bg-[#E84B20] text-white rounded-full px-1.5 py-1 shadow-sm shrink-0">
+          <div className="w-full h-9 rounded-full bg-[#F25B24] text-white px-2 flex items-center justify-between shadow-xs">
             <button
               type="button"
               onClick={() => onDecrement(item)}
               aria-label={`Decrease ${item.name} quantity`}
-              className="w-5 h-5 rounded-full hover:bg-black/15 flex items-center justify-center"
+              className="w-6 h-6 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center"
             >
-              <Minus className="w-3 h-3 stroke-[2.5]" />
+              <Minus className="w-3.5 h-3.5 stroke-[2.5]" />
             </button>
-            <span className="text-[12px] font-bold tabular-nums min-w-[14px] text-center">
-              {quantityInCart}
+            <span className="text-[12.5px] font-bold tabular-nums">
+              {quantityInCart} in order
             </span>
             <button
               type="button"
               onClick={() => onIncrement(item)}
               aria-label={`Increase ${item.name} quantity`}
-              className="w-5 h-5 rounded-full hover:bg-black/15 flex items-center justify-center"
+              className="w-6 h-6 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center"
             >
-              <Plus className="w-3 h-3 stroke-[2.5]" />
+              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
             </button>
           </div>
         )}

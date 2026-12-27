@@ -74,7 +74,7 @@ export const RestaurantMenuView: React.FC<RestaurantMenuViewProps> = ({
         <div className="md:col-span-7 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="text-[12px] font-semibold text-[#E84B20]">
+              <p className="text-[12px] font-semibold text-[#F25B24]">
                 {restaurant.cuisines.join(' · ')}
               </p>
               <h2 className="font-display font-extrabold text-[22px] sm:text-[28px] text-[#1F1815] leading-tight mt-0.5">
@@ -82,7 +82,7 @@ export const RestaurantMenuView: React.FC<RestaurantMenuViewProps> = ({
               </h2>
             </div>
 
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-[#FFF4E8]">
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-[#F8F8FA]">
               <Star className="w-4 h-4 fill-[#EAA01A] text-[#EAA01A]" />
               <span className="font-display font-bold text-[15px] text-[#1F1815] tabular-nums">
                 {restaurant.rating.toFixed(1)}
@@ -95,19 +95,19 @@ export const RestaurantMenuView: React.FC<RestaurantMenuViewProps> = ({
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-[#5D5049] tabular-nums">
             <span className="inline-flex items-center gap-1.5">
-              <MapPin className="w-4 h-4 text-[#E84B20]" />
+              <MapPin className="w-4 h-4 text-[#F25B24]" />
               {restaurant.area}, {restaurant.city}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Clock className="w-4 h-4 text-[#E84B20]" />
+              <Clock className="w-4 h-4 text-[#F25B24]" />
               {restaurant.deliveryTime}
             </span>
             <span>₹{restaurant.priceForOne} for one</span>
           </div>
 
           {restaurant.offerText && (
-            <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#FFF4E8] text-[#B82914] text-[12.5px] font-bold">
-              <Tag className="w-4 h-4 text-[#E84B20]" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#F8F8FA] text-[#B82914] text-[12.5px] font-bold">
+              <Tag className="w-4 h-4 text-[#F25B24]" />
               <span>{restaurant.offerText}</span>
             </div>
           )}
@@ -123,7 +123,7 @@ export const RestaurantMenuView: React.FC<RestaurantMenuViewProps> = ({
             value={menuQuery}
             onChange={(e) => setMenuQuery(e.target.value)}
             placeholder={`Search in ${restaurant.name}...`}
-            className="w-full h-11 pl-10 pr-4 rounded-full bg-white qp-soft-shadow text-[13.5px] text-[#1F1815] placeholder:text-[#8E7E76] focus:outline-none focus:ring-2 focus:ring-[#E84B20]/40"
+            className="w-full h-11 pl-10 pr-4 rounded-full bg-white qp-soft-shadow text-[13.5px] text-[#1F1815] placeholder:text-[#8E7E76] focus:outline-none focus:ring-2 focus:ring-[#F25B24]/40"
           />
         </div>
 

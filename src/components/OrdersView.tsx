@@ -35,7 +35,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
         <button
           type="button"
           onClick={onBrowseMenu}
-          className="px-4 py-2 rounded-full bg-white qp-soft-shadow text-[13px] font-semibold text-[#E84B20] hover:bg-[#FFF9F3]"
+          className="px-4 py-2 rounded-full bg-white qp-soft-shadow text-[13px] font-semibold text-[#F25B24] hover:bg-[#FFF9F3]"
         >
           Order More Food
         </button>
@@ -50,7 +50,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           <button
             type="button"
             onClick={onBrowseMenu}
-            className="mt-4 px-5 py-2.5 rounded-full bg-[#E84B20] text-white text-[13.5px] font-semibold"
+            className="mt-4 px-5 py-2.5 rounded-full bg-[#F25B24] text-white text-[13.5px] font-semibold"
           >
             Explore Restaurants
           </button>
@@ -77,7 +77,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                           className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
                             isDelivered
                               ? 'bg-[#EAF7EE] text-[#1B8A3C]'
-                              : 'bg-[#FFF0E6] text-[#E84B20]'
+                              : 'bg-[#FFF0E6] text-[#F25B24]'
                           }`}
                         >
                           {order.status}
@@ -101,7 +101,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                         {isDelivered ? (
                           <CheckCircle2 className="w-4 h-4 text-[#1B8A3C]" />
                         ) : (
-                          <Truck className="w-4 h-4 text-[#E84B20]" />
+                          <Truck className="w-4 h-4 text-[#F25B24]" />
                         )}
                         {isDelivered
                           ? 'Delivered safely'
@@ -111,7 +111,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                         <button
                           type="button"
                           onClick={() => onAdvanceStatus(order.id)}
-                          className="text-[11.5px] font-bold text-[#E84B20] hover:underline"
+                          className="text-[11.5px] font-bold text-[#F25B24] hover:underline"
                         >
                           Refresh Status
                         </button>
@@ -125,7 +125,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                           <div key={step} className="space-y-1">
                             <div
                               className={`h-1.5 rounded-full transition-colors ${
-                                completed ? 'bg-[#E84B20]' : 'bg-[#EADBD0]'
+                                completed ? 'bg-[#F25B24]' : 'bg-[#EADBD0]'
                               }`}
                             />
                             <p
@@ -196,7 +196,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
                 <div className="pt-3 border-t border-[#F4EAE0] flex items-center justify-between gap-3">
                   <div className="flex items-center gap-1.5 text-[12px] text-[#786860] truncate">
-                    <MapPin className="w-3.5 h-3.5 text-[#E84B20] shrink-0" />
+                    <MapPin className="w-3.5 h-3.5 text-[#F25B24] shrink-0" />
                     <span className="truncate">{order.address}</span>
                   </div>
 
@@ -213,7 +213,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onReorder(order)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FFF4E8] hover:bg-[#FCE6D2] text-[#E84B20] text-[12.5px] font-bold transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F8F8FA] hover:bg-[#FCE6D2] text-[#F25B24] text-[12.5px] font-bold transition-colors"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       <span>Reorder</span>

@@ -31,7 +31,7 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
         </div>
 
         <div>
-          <span className="inline-block px-3 py-1 rounded-full bg-[#FFF4E8] text-[#E84B20] text-[11px] font-bold uppercase tracking-wider">
+          <span className="inline-block px-3 py-1 rounded-full bg-[#F8F8FA] text-[#F25B24] text-[11px] font-bold uppercase tracking-wider">
             Order Placed
           </span>
           <h2 className="font-display font-extrabold text-[24px] sm:text-[28px] text-[#1F1815] mt-2">
@@ -51,7 +51,7 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
               {isDelivered ? (
                 <CheckCircle2 className="w-4 h-4 text-[#1B8A3C]" />
               ) : (
-                <Truck className="w-4 h-4 text-[#E84B20]" />
+                <Truck className="w-4 h-4 text-[#F25B24]" />
               )}
               <span>Status: {order.status}</span>
             </span>
@@ -60,7 +60,7 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
               <button
                 type="button"
                 onClick={() => onAdvanceStatus(order.id)}
-                className="text-[12px] font-bold text-[#E84B20] hover:underline"
+                className="text-[12px] font-bold text-[#F25B24] hover:underline"
               >
                 Update Status
               </button>
@@ -74,7 +74,7 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
                 <div key={step} className="space-y-1">
                   <div
                     className={`h-1.5 rounded-full transition-colors ${
-                      completed ? 'bg-[#E84B20]' : 'bg-[#EADBD0]'
+                      completed ? 'bg-[#F25B24]' : 'bg-[#EADBD0]'
                     }`}
                   />
                   <p
@@ -95,7 +95,7 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
       <div className="bg-white rounded-[26px] p-5 sm:p-6 qp-card-shadow space-y-4">
         <div className="flex items-center justify-between border-b border-[#F4EAE0] pb-3">
           <div className="flex items-center gap-2">
-            <Receipt className="w-4.5 h-4.5 text-[#E84B20]" />
+            <Receipt className="w-4.5 h-4.5 text-[#F25B24]" />
             <h3 className="font-display font-bold text-[17px] text-[#1F1815]">
               Order Summary
             </h3>
@@ -167,14 +167,14 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
         {/* Delivery & Payment Metadata */}
         <div className="pt-3 border-t border-[#F4EAE0] grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12.5px] text-[#5D5049]">
           <div className="flex items-start gap-2">
-            <MapPin className="w-4 h-4 text-[#E84B20] shrink-0 mt-0.5" />
+            <MapPin className="w-4 h-4 text-[#F25B24] shrink-0 mt-0.5" />
             <div>
               <p className="font-bold text-[#1F1815]">Delivery Address</p>
               <p>{order.address}</p>
             </div>
           </div>
           <div className="flex items-start gap-2">
-            <CreditCard className="w-4 h-4 text-[#E84B20] shrink-0 mt-0.5" />
+            <CreditCard className="w-4 h-4 text-[#F25B24] shrink-0 mt-0.5" />
             <div>
               <p className="font-bold text-[#1F1815]">Payment Method</p>
               <p>{order.paymentMethod}</p>
@@ -188,7 +188,7 @@ export const OrderConfirmationView: React.FC<OrderConfirmationViewProps> = ({
         <button
           type="button"
           onClick={onViewOrderHistory}
-          className="flex-1 h-12 rounded-full bg-[#E84B20] hover:bg-[#CC3D16] text-white font-bold text-[14.5px] shadow-md inline-flex items-center justify-center gap-2 transition-colors"
+          className="flex-1 h-12 rounded-full bg-[#F25B24] hover:bg-[#CC3D16] text-white font-bold text-[14.5px] shadow-md inline-flex items-center justify-center gap-2 transition-colors"
         >
           <Clock className="w-4 h-4" />
           <span>View Order History</span>

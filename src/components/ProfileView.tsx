@@ -51,7 +51,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       {/* Profile Hero Card */}
       <div className="bg-white rounded-[26px] p-5 sm:p-6 qp-card-shadow flex flex-col sm:flex-row sm:items-center justify-between gap-5">
         <div className="flex items-center gap-4">
-          <div className="w-16 h-16 rounded-full bg-[#E84B20] text-white flex items-center justify-center shadow-sm shrink-0">
+          <div className="w-16 h-16 rounded-full bg-[#F25B24] text-white flex items-center justify-center shadow-sm shrink-0">
             <User className="w-8 h-8" />
           </div>
           <div>
@@ -59,7 +59,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               {userName}
             </h2>
             <p className="text-[13px] text-[#786860] flex items-center gap-1 mt-0.5">
-              <MapPin className="w-3.5 h-3.5 text-[#E84B20]" />
+              <MapPin className="w-3.5 h-3.5 text-[#F25B24]" />
               {selectedArea}, Odisha
             </p>
             <p className="text-[12px] font-semibold text-[#5D5049] mt-1 tabular-nums">
@@ -74,7 +74,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             value={editingName}
             onChange={(e) => setEditingName(e.target.value)}
             aria-label="Display name"
-            className="h-10 px-3.5 rounded-full bg-[#FFF4E8] text-[13px] font-semibold text-[#1F1815] focus:outline-none focus:ring-2 focus:ring-[#E84B20]/40 w-40 sm:w-48"
+            className="h-10 px-3.5 rounded-full bg-[#F8F8FA] text-[13px] font-semibold text-[#1F1815] focus:outline-none focus:ring-2 focus:ring-[#F25B24]/40 w-40 sm:w-48"
           />
           <button
             type="submit"
@@ -114,12 +114,12 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 onClick={() => onSelectArea(area)}
                 className={`flex items-center justify-between px-4 py-3 rounded-2xl border text-left transition-colors ${
                   active
-                    ? 'border-[#E84B20] bg-[#FFF4E8] text-[#1F1815]'
+                    ? 'border-[#F25B24] bg-[#F8F8FA] text-[#1F1815]'
                     : 'border-[#F2E7DC] bg-white text-[#5D5049] hover:bg-[#FAF6F2]'
                 }`}
               >
                 <span className="text-[13px] font-semibold">{area}</span>
-                {active && <Check className="w-4 h-4 text-[#E84B20]" />}
+                {active && <Check className="w-4 h-4 text-[#F25B24]" />}
               </button>
             );
           })}
@@ -129,7 +129,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       {/* Saved Favorite Dishes */}
       <section className="space-y-4">
         <div className="flex items-center gap-2">
-          <Heart className="w-5 h-5 fill-[#E84B20] text-[#E84B20]" />
+          <Heart className="w-5 h-5 fill-[#F25B24] text-[#F25B24]" />
           <h3 className="font-display font-extrabold text-[19px] text-[#1F1815]">
             Saved Favorites ({favoriteItems.length})
           </h3>

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, CheckCircle2, MapPin, Sparkles } from 'lucide-react';
+import { CheckCircle2, MapPin, Sparkles } from 'lucide-react';
 import { BottomNav } from './components/BottomNav';
 import { CartDrawer } from './components/CartDrawer';
 import { CategoryRail } from './components/CategoryRail';
@@ -7,15 +7,15 @@ import { DishCard } from './components/DishCard';
 import { DishDetailModal } from './components/DishDetailModal';
 import { Header } from './components/Header';
 import { HeroCarousel } from './components/HeroCarousel';
-import { OffersView } from './components/OffersView';
 import { OrderConfirmationView } from './components/OrderConfirmationView';
 import { OrdersView } from './components/OrdersView';
-import { AreaPickerModal, MenuDrawer, NotificationsModal } from './components/Overlays';
+import { AreaPickerModal, NotificationsModal } from './components/Overlays';
+import { PickupMapView } from './components/PickupMapView';
 import { ProfileView } from './components/ProfileView';
 import { RestaurantCard } from './components/RestaurantCard';
 import { RestaurantMenuView } from './components/RestaurantMenuView';
-import { DietFilter, SearchFilterBar, SortOption } from './components/SearchFilterBar';
-import { SpecialOfferBanner } from './components/SpecialOfferBanner';
+import { DietFilter, SortOption } from './components/SearchFilterBar';
+import { SearchExploreView } from './components/SearchExploreView';
 import {
   BERHAMPUR_AREAS,
   CATEGORY_ITEMS,
@@ -72,6 +72,9 @@ export default function App() {
   const [favorites, setFavorites] = useState<string[]>(() =>
     loadStored('qp_favorites', ['item-hyderabadi-biryani', 'item-ghee-masala-dosa']),
   );
+  const [recentlyViewedIds, setRecentlyViewedIds] = useState<string[]>(() =>
+    loadStored('qp_recent_restaurants', ['rest-nizam', 'rest-brick']),
+  );
   const [cart, setCart] = useState<CartItem[]>(() =>
     loadStored('qp_cart', [
       {
@@ -103,7 +106,6 @@ export default function App() {
   const [appliedPromoCode, setAppliedPromoCode] = useState<string>('BERHAMPUR30');
 
   const [cartOpen, setCartOpen] = useState(false);
-  const [menuDrawerOpen, setMenuDrawerOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [areaPickerOpen, setAreaPickerOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -113,12 +115,13 @@ export default function App() {
       window.localStorage.setItem('qp_area', JSON.stringify(selectedArea));
       window.localStorage.setItem('qp_user_name', JSON.stringify(userName));
       window.localStorage.setItem('qp_favorites', JSON.stringify(favorites));
+      window.localStorage.setItem('qp_recent_restaurants', JSON.stringify(recentlyViewedIds));
       window.localStorage.setItem('qp_cart', JSON.stringify(cart));
       window.localStorage.setItem('qp_orders', JSON.stringify(orders));
     } catch {
       // Ignore storage quota errors
     }
-  }, [selectedArea, userName, favorites, cart, orders]);
+  }, [selectedArea, userName, favorites, recentlyViewedIds, cart, orders]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -163,7 +166,7 @@ export default function App() {
       }
       return [...prev, { key, item, quantity, selectedAddOns, spiceLevel }];
     });
-    showToast(`Added ${item.name} to your platter`);
+    showToast(`Added ${item.name} to your order`);
   };
 
   const incrementItem = (item: MenuItem) => {
@@ -207,9 +210,22 @@ export default function App() {
     );
   };
 
+  const openRestaurant = (rest: Restaurant) => {
+    setConfirmedOrderId(null);
+    setSelectedRestaurant(rest);
+    setRecentlyViewedIds((prev) => [rest.id, ...prev.filter((id) => id !== rest.id)].slice(0, 4));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const restaurantDeliveryMap = useMemo(() => {
     const map = new Map<string, number>();
     RESTAURANTS.forEach((r) => map.set(r.id, r.deliveryMinutes));
+    return map;
+  }, []);
+
+  const restaurantDistanceMap = useMemo(() => {
+    const map = new Map<string, number>();
+    RESTAURANTS.forEach((r) => map.set(r.id, r.distanceKm));
     return map;
   }, []);
 
@@ -220,7 +236,6 @@ export default function App() {
         return false;
       }
       if (dietFilter === 'veg' && !rest.isPureVeg) {
-        // Also keep restaurants that have veg dishes matching the query unless strict pure veg
         const hasVegDishes = MENU_ITEMS.some(
           (m) => m.restaurantId === rest.id && m.isVeg,
         );
@@ -277,30 +292,32 @@ export default function App() {
           (restaurantDeliveryMap.get(b.restaurantId) ?? 25)
         );
       }
-      // popular default
-      return Number(Boolean(b.isPopular)) - Number(Boolean(a.isPopular)) || b.reviewCount - a.reviewCount;
+      return (
+        Number(Boolean(b.isPopular)) - Number(Boolean(a.isPopular)) ||
+        b.reviewCount - a.reviewCount
+      );
     });
   }, [selectedCategory, dietFilter, searchQuery, sortBy, restaurantDeliveryMap]);
 
-  const popularDishesRow = useMemo(() => {
+  const staffPicks = useMemo(() => {
     if (selectedCategory === 'All Items' && !searchQuery.trim() && dietFilter === 'all') {
       return filteredDishes.slice(0, 8);
     }
     return filteredDishes;
   }, [filteredDishes, selectedCategory, searchQuery, dietFilter]);
 
-  const discountedDishes = useMemo(
-    () => MENU_ITEMS.filter((item) => item.originalPrice || item.badge?.includes('SAVE')),
-    [],
+  const recentlyViewedRestaurants = useMemo(
+    () =>
+      recentlyViewedIds
+        .map((id) => RESTAURANTS.find((r) => r.id === id))
+        .filter((r): r is Restaurant => Boolean(r)),
+    [recentlyViewedIds],
   );
 
   const favoriteItems = useMemo(
     () => MENU_ITEMS.filter((item) => favorites.includes(item.id)),
     [favorites],
   );
-
-  const activeFilterCount =
-    (dietFilter !== 'all' ? 1 : 0) + (sortBy !== 'popular' ? 1 : 0);
 
   const unreadNotifications = notifications.filter((n) => n.unread).length;
   const activeOrdersCount = orders.filter((o) => o.status !== 'Delivered').length;
@@ -317,13 +334,12 @@ export default function App() {
     if (restaurantId) {
       const rest = RESTAURANTS.find((r) => r.id === restaurantId);
       if (rest) {
-        setSelectedRestaurant(rest);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        openRestaurant(rest);
         return;
       }
     }
     setSelectedCategory(category);
-    setActiveTab('menu');
+    setActiveTab('search');
   };
 
   const handlePlaceOrder = (details: {
@@ -386,7 +402,7 @@ export default function App() {
         {
           id: `notif-${newId}`,
           title: `Order #${newId} Confirmed!`,
-          message: `Your platter (₹${newOrder.total}) is heading to ${details.address}. Estimated arrival in 24 mins.`,
+          message: `Your order (₹${newOrder.total}) is heading to ${details.address}. Estimated arrival in 24 mins.`,
           time: 'Just now',
           unread: true,
           actionTab: 'orders',
@@ -443,27 +459,25 @@ export default function App() {
     });
     setConfirmedOrderId(null);
     setCartOpen(true);
-    showToast(`Added ${order.items.length} items from Order #${order.id} to your platter`);
+    showToast(`Added ${order.items.length} items from Order #${order.id} to your order`);
   };
 
   return (
-    <div className="min-h-screen bg-[#FFF4E8] text-[#1F1815] pb-24 md:pb-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-6">
+    <div className="min-h-screen bg-[#F8F8FA] text-[#141416] pb-20 md:pb-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4 sm:space-y-5">
         <Header
           activeTab={activeTab}
           onSelectTab={handleSelectTab}
           selectedArea={selectedArea}
           onOpenAreaPicker={() => setAreaPickerOpen(true)}
-          onOpenMenuDrawer={() => setMenuDrawerOpen(true)}
           onOpenNotifications={() => setNotificationsOpen(true)}
           onOpenCart={() => setCartOpen(true)}
           unreadNotifications={unreadNotifications}
           cartCount={cartCount}
           cartTotal={cartTotal}
-          greetingName={userName}
         />
 
-        {/* Main Content Switcher */}
+        {/* Active Screen Router */}
         {confirmedOrder ? (
           <OrderConfirmationView
             order={confirmedOrder}
@@ -488,6 +502,38 @@ export default function App() {
             onDecrement={decrementItem}
             onSelectDish={setSelectedDish}
           />
+        ) : activeTab === 'pickup' ? (
+          <PickupMapView
+            restaurants={RESTAURANTS}
+            selectedArea={selectedArea}
+            onSelectRestaurant={openRestaurant}
+          />
+        ) : activeTab === 'search' ? (
+          <SearchExploreView
+            query={searchQuery}
+            onQueryChange={setSearchQuery}
+            dietFilter={dietFilter}
+            onDietFilterChange={setDietFilter}
+            sortBy={sortBy}
+            onSortByChange={setSortBy}
+            filtersOpen={filtersOpen}
+            onToggleFilters={() => setFiltersOpen((o) => !o)}
+            categories={CATEGORY_ITEMS}
+            selectedCategory={selectedCategory}
+            onSelectCategory={setSelectedCategory}
+            recentlyViewedRestaurants={recentlyViewedRestaurants}
+            restaurants={filteredRestaurants}
+            dishes={filteredDishes}
+            onSelectRestaurant={openRestaurant}
+            favorites={favorites}
+            onToggleFavorite={toggleFavorite}
+            getItemQuantity={getItemQuantity}
+            onQuickAdd={(d) => addToCart(d, 1)}
+            onIncrement={incrementItem}
+            onDecrement={decrementItem}
+            onSelectDish={setSelectedDish}
+            restaurantDistanceMap={restaurantDistanceMap}
+          />
         ) : activeTab === 'orders' ? (
           <OrdersView
             orders={orders}
@@ -497,26 +543,9 @@ export default function App() {
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             onReorder={handleReorder}
-            onBrowseMenu={() => handleSelectTab('menu')}
+            onBrowseMenu={() => handleSelectTab('search')}
           />
-        ) : activeTab === 'offers' ? (
-          <OffersView
-            offers={PROMO_OFFERS}
-            discountedDishes={discountedDishes}
-            onApplyPromoToCart={(code) => {
-              setAppliedPromoCode(code);
-              showToast(`Promo ${code} applied to cart`);
-              if (cart.length > 0) setCartOpen(true);
-            }}
-            favorites={favorites}
-            onToggleFavorite={toggleFavorite}
-            getItemQuantity={getItemQuantity}
-            onQuickAdd={(item) => addToCart(item, 1)}
-            onIncrement={incrementItem}
-            onDecrement={decrementItem}
-            onSelectDish={setSelectedDish}
-          />
-        ) : activeTab === 'profile' ? (
+        ) : activeTab === 'account' ? (
           <ProfileView
             userName={userName}
             onUpdateUserName={setUserName}
@@ -532,278 +561,103 @@ export default function App() {
             onSelectDish={setSelectedDish}
             totalOrdersCount={orders.length}
           />
-        ) : activeTab === 'menu' ? (
-          /* Full Multi-Restaurant & Menu Directory */
-          <div className="space-y-6 pb-8">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
-              <div>
-                <h2 className="font-display font-extrabold text-[24px] sm:text-[30px] text-[#1F1815] leading-tight">
-                  Restaurants & Dishes in Berhampur
-                </h2>
-                <p className="text-[13.5px] text-[#786860] mt-0.5">
-                  Good Food. Right Around You. · Browse 8 partner kitchens across Odisha’s Silk City.
-                </p>
-              </div>
-              {selectedCategory !== 'All Items' && (
-                <button
-                  type="button"
-                  onClick={() => setSelectedCategory('All Items')}
-                  className="self-start text-[13px] font-bold text-[#E84B20] hover:underline"
-                >
-                  Clear “{selectedCategory}” filter
-                </button>
-              )}
-            </div>
-
-            <SearchFilterBar
-              query={searchQuery}
-              onQueryChange={setSearchQuery}
-              dietFilter={dietFilter}
-              onDietFilterChange={setDietFilter}
-              sortBy={sortBy}
-              onSortByChange={setSortBy}
-              filtersOpen={filtersOpen}
-              onToggleFilters={() => setFiltersOpen((o) => !o)}
-              activeFilterCount={activeFilterCount}
-            />
-
-            <CategoryRail
-              categories={CATEGORY_ITEMS}
-              selectedCategory={selectedCategory}
-              onSelectCategory={setSelectedCategory}
-            />
-
-            {/* Matching Restaurants */}
-            <section className="space-y-3.5">
-              <h3 className="font-display font-extrabold text-[19px] text-[#1F1815]">
-                Kitchens ({filteredRestaurants.length})
-              </h3>
-              {filteredRestaurants.length === 0 ? (
-                <div className="bg-white rounded-[22px] p-8 text-center qp-card-shadow">
-                  <p className="font-display font-bold text-[16px] text-[#1F1815]">
-                    No kitchens match your filters
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedCategory('All Items');
-                      setSearchQuery('');
-                      setDietFilter('all');
-                    }}
-                    className="mt-3 px-4 py-2 rounded-full bg-[#E84B20] text-white text-[13px] font-semibold"
-                  >
-                    Reset Filters
-                  </button>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-                  {filteredRestaurants.map((rest) => (
-                    <RestaurantCard
-                      key={rest.id}
-                      restaurant={rest}
-                      onSelect={setSelectedRestaurant}
-                    />
-                  ))}
-                </div>
-              )}
-            </section>
-
-            {/* All Matching Dishes */}
-            <section className="space-y-3.5">
-              <h3 className="font-display font-extrabold text-[19px] text-[#1F1815]">
-                All Dishes ({filteredDishes.length})
-              </h3>
-              {filteredDishes.length === 0 ? (
-                <div className="bg-white rounded-[22px] p-8 text-center qp-card-shadow">
-                  <p className="font-display font-bold text-[16px] text-[#1F1815]">
-                    No dishes found
-                  </p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
-                  {filteredDishes.map((item) => (
-                    <DishCard
-                      key={item.id}
-                      item={item}
-                      isFavorite={favorites.includes(item.id)}
-                      quantityInCart={getItemQuantity(item.id)}
-                      onToggleFavorite={toggleFavorite}
-                      onQuickAdd={(d) => addToCart(d, 1)}
-                      onIncrement={incrementItem}
-                      onDecrement={decrementItem}
-                      onSelectDish={setSelectedDish}
-                    />
-                  ))}
-                </div>
-              )}
-            </section>
-          </div>
         ) : (
-          /* HOMEPAGE LAYOUT — Following the exact reference hierarchy + desktop responsiveness */
-          <main className="space-y-6 sm:space-y-7">
-            {/* Desktop Greeting Lead-in + Search Bar */}
-            <div className="space-y-3.5">
-              <div className="hidden md:flex items-end justify-between gap-4">
-                <div>
-                  <p className="text-[13px] font-semibold text-[#786860]">
-                    Hi, {userName} · Delivering in{' '}
-                    <button
-                      type="button"
-                      onClick={() => setAreaPickerOpen(true)}
-                      className="text-[#E84B20] font-bold hover:underline"
-                    >
-                      {selectedArea}, Odisha
-                    </button>
-                  </p>
-                  <h1 className="font-display font-extrabold text-[32px] leading-[1.12] tracking-tight text-[#1F1815]">
-                    Good Food. Right Around You.
-                  </h1>
-                </div>
-                <p className="text-[13px] text-[#786860] font-medium">
-                  8 multi-cuisine kitchens · Average 22 min delivery
-                </p>
-              </div>
-
-              <SearchFilterBar
-                query={searchQuery}
-                onQueryChange={setSearchQuery}
-                dietFilter={dietFilter}
-                onDietFilterChange={setDietFilter}
-                sortBy={sortBy}
-                onSortByChange={setSortBy}
-                filtersOpen={filtersOpen}
-                onToggleFilters={() => setFiltersOpen((o) => !o)}
-                activeFilterCount={activeFilterCount}
-              />
-            </div>
-
-            {/* 3. Large Editorial Promotional Carousel */}
+          /* HOME VIEW — Matching Center Phone Screen in Reference */
+          <main className="space-y-5 sm:space-y-6">
+            {/* Dark Obsidian Hero Carousel */}
             <HeroCarousel slides={HERO_SLIDES} onOrderNow={handleHeroOrderNow} />
 
-            {/* 4. Circular Food Category Icons */}
+            {/* Category Horizontal Pill Chips */}
             <CategoryRail
               categories={CATEGORY_ITEMS}
               selectedCategory={selectedCategory}
               onSelectCategory={setSelectedCategory}
+              onSeeAll={() => handleSelectTab('search')}
             />
 
-            {/* 5A. Popular Dishes in Horizontal Cards (matching reference Popular Combos) */}
-            <section aria-label="Popular dishes" className="space-y-3">
+            {/* Staff Picks Horizontal / Grid Cards */}
+            <section aria-label="Staff picks" className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-baseline gap-2">
-                  <h2 className="font-display font-extrabold text-[19px] sm:text-[22px] text-[#1F1815]">
-                    {selectedCategory === 'All Items'
-                      ? 'Popular Dishes'
-                      : `${selectedCategory} Favorites`}
-                  </h2>
-                  {searchQuery.trim() && (
-                    <span className="text-[12.5px] text-[#786860] tabular-nums">
-                      ({popularDishesRow.length} found)
-                    </span>
-                  )}
-                </div>
+                <h2 className="font-display font-bold text-[17px] sm:text-[19px] text-[#141416]">
+                  {selectedCategory === 'All Items' ? 'Staff Picks' : `${selectedCategory} Picks`}
+                </h2>
 
                 <button
                   type="button"
-                  onClick={() => handleSelectTab('menu')}
-                  className="inline-flex items-center gap-1 text-[13px] font-bold text-[#1F1815] hover:text-[#E84B20] transition-colors whitespace-nowrap"
+                  onClick={() => handleSelectTab('search')}
+                  className="text-[12.5px] font-semibold text-[#F25B24] hover:underline whitespace-nowrap"
                 >
-                  <span>View All</span>
-                  <ArrowRight className="w-4 h-4 text-[#E84B20]" />
+                  See all
                 </button>
               </div>
 
-              {popularDishesRow.length === 0 ? (
-                <div className="bg-white rounded-[22px] p-8 text-center qp-card-shadow">
-                  <p className="font-display font-bold text-[16px] text-[#1F1815]">
-                    No dishes match “{searchQuery}”
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSearchQuery('');
-                      setSelectedCategory('All Items');
-                      setDietFilter('all');
-                    }}
-                    className="mt-3 px-4 py-2 rounded-full bg-[#E84B20] text-white text-[13px] font-semibold"
-                  >
-                    Show All Dishes
-                  </button>
-                </div>
-              ) : (
-                <div className="flex gap-3.5 overflow-x-auto no-scrollbar pb-2 md:grid md:grid-cols-3 lg:grid-cols-4 md:gap-5 md:overflow-visible md:pb-0">
-                  {popularDishesRow.map((item) => (
-                    <DishCard
-                      key={item.id}
-                      item={item}
-                      isFavorite={favorites.includes(item.id)}
-                      quantityInCart={getItemQuantity(item.id)}
-                      onToggleFavorite={toggleFavorite}
-                      onQuickAdd={(d) => addToCart(d, 1)}
-                      onIncrement={incrementItem}
-                      onDecrement={decrementItem}
-                      onSelectDish={setSelectedDish}
-                      compactWidth
-                    />
-                  ))}
-                </div>
-              )}
-            </section>
-
-            {/* 5B. Popular Restaurants in Berhampur */}
-            <section aria-label="Popular restaurants" className="space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <h2 className="font-display font-extrabold text-[19px] sm:text-[22px] text-[#1F1815]">
-                    Popular Restaurants
-                  </h2>
-                  <p className="text-[12px] sm:text-[13px] text-[#786860]">
-                    Fresh kitchens across Berhampur, Odisha
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => handleSelectTab('menu')}
-                  className="inline-flex items-center gap-1 text-[13px] font-bold text-[#1F1815] hover:text-[#E84B20] transition-colors whitespace-nowrap"
-                >
-                  <span>View All</span>
-                  <ArrowRight className="w-4 h-4 text-[#E84B20]" />
-                </button>
-              </div>
-
-              <div className="flex gap-3.5 overflow-x-auto no-scrollbar pb-2 md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-5 md:overflow-visible md:pb-0">
-                {filteredRestaurants.map((restaurant) => (
-                  <RestaurantCard
-                    key={restaurant.id}
-                    restaurant={restaurant}
-                    onSelect={setSelectedRestaurant}
+              <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1.5 md:grid md:grid-cols-3 lg:grid-cols-4 md:gap-4 md:overflow-visible md:pb-0">
+                {staffPicks.map((item) => (
+                  <DishCard
+                    key={item.id}
+                    item={item}
+                    isFavorite={favorites.includes(item.id)}
+                    quantityInCart={getItemQuantity(item.id)}
+                    distanceLabel={`${(restaurantDistanceMap.get(item.restaurantId) ?? 0.5).toFixed(1)}km · ${item.prepTime}`}
+                    onToggleFavorite={toggleFavorite}
+                    onQuickAdd={(d) => addToCart(d, 1)}
+                    onIncrement={incrementItem}
+                    onDecrement={decrementItem}
+                    onSelectDish={setSelectedDish}
                     compactWidth
                   />
                 ))}
               </div>
             </section>
 
-            {/* 6. Special Offers Promotional Banner */}
-            <SpecialOfferBanner onOrderNow={() => handleSelectTab('offers')} />
+            {/* All Stores Section */}
+            <section aria-label="All stores" className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-display font-bold text-[17px] sm:text-[19px] text-[#141416]">
+                  All Stores
+                </h2>
 
-            {/* Subtle Desktop/Mobile Brand Footer */}
-            <footer className="pt-4 pb-2 border-t border-[#EEDEC9] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[12.5px] text-[#786860]">
+                <button
+                  type="button"
+                  onClick={() => handleSelectTab('pickup')}
+                  className="text-[12.5px] font-semibold text-[#F25B24] hover:underline whitespace-nowrap"
+                >
+                  See all
+                </button>
+              </div>
+
+              <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1.5 md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-4 md:overflow-visible md:pb-0">
+                {filteredRestaurants.map((restaurant) => (
+                  <RestaurantCard
+                    key={restaurant.id}
+                    restaurant={restaurant}
+                    onSelect={openRestaurant}
+                    compactWidth
+                  />
+                ))}
+              </div>
+            </section>
+
+            {/* Clean Footer */}
+            <footer className="pt-4 pb-2 border-t border-[#E6E6EB] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[12.5px] text-[#71717A]">
               <div className="flex items-center gap-2">
-                <span className="font-display font-extrabold text-[#1F1815]">QUICK PLATTER</span>
+                <span className="font-display font-extrabold text-[#141416]">QUICK PLATTER</span>
                 <span aria-hidden="true">·</span>
                 <span>Good Food. Right Around You.</span>
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 <span className="inline-flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5 text-[#E84B20]" />
+                  <MapPin className="w-3.5 h-3.5 text-[#F25B24]" />
                   Berhampur, Odisha
                 </span>
                 <span aria-hidden="true">·</span>
                 <button
                   type="button"
-                  onClick={() => handleSelectTab('offers')}
-                  className="inline-flex items-center gap-1 font-semibold text-[#E84B20] hover:underline"
+                  onClick={() => {
+                    setAppliedPromoCode('BERHAMPUR30');
+                    setCartOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1 font-semibold text-[#F25B24] hover:underline"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   Code BERHAMPUR30
@@ -814,7 +668,7 @@ export default function App() {
         )}
       </div>
 
-      {/* 7. Fixed Mobile Bottom Navigation */}
+      {/* Flat 5-Tab Bottom Navigation matching Reference */}
       <BottomNav
         activeTab={activeTab}
         onSelectTab={handleSelectTab}
@@ -846,15 +700,6 @@ export default function App() {
         onPlaceOrder={handlePlaceOrder}
       />
 
-      <MenuDrawer
-        isOpen={menuDrawerOpen}
-        onClose={() => setMenuDrawerOpen(false)}
-        activeTab={activeTab}
-        onSelectTab={handleSelectTab}
-        selectedArea={selectedArea}
-        onOpenAreaPicker={() => setAreaPickerOpen(true)}
-      />
-
       <NotificationsModal
         isOpen={notificationsOpen}
         onClose={() => setNotificationsOpen(false)}
@@ -878,18 +723,18 @@ export default function App() {
         selectedArea={selectedArea}
         onSelectArea={(area) => {
           setSelectedArea(area);
-          showToast(`Delivery area set to ${area}`);
+          showToast(`Location set to ${area}`);
         }}
       />
 
-      {/* Subtle Action Feedback Toast */}
+      {/* Subtle Toast */}
       {toastMessage && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-[#1F1815] text-white text-[13px] font-semibold shadow-xl flex items-center gap-2 whitespace-nowrap"
+          className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-[#141416] text-white text-[13px] font-semibold shadow-xl flex items-center gap-2 whitespace-nowrap"
         >
-          <CheckCircle2 className="w-4 h-4 text-[#E84B20]" />
+          <CheckCircle2 className="w-4 h-4 text-[#F25B24]" />
           <span>{toastMessage}</span>
         </div>
       )}

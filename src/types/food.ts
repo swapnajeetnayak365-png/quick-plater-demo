@@ -54,6 +54,9 @@ export interface Restaurant {
   deliveryMinutes: number;
   deliveryFee: number;
   priceForOne: number;
+  distanceKm: number;
+  walkMinutes: number;
+  mapCoords: { x: number; y: number };
   offerText?: string;
   isPureVeg?: boolean;
   featured?: boolean;
@@ -118,7 +121,7 @@ export interface AppNotification {
   message: string;
   time: string;
   unread: boolean;
-  actionTab?: 'home' | 'menu' | 'orders' | 'offers' | 'profile';
+  actionTab?: NavTab;
 }
 
-export type NavTab = 'home' | 'menu' | 'orders' | 'offers' | 'profile';
+export type NavTab = 'home' | 'pickup' | 'search' | 'orders' | 'account';

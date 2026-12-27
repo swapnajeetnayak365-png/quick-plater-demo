@@ -73,14 +73,14 @@ export const DishDetailModal: React.FC<DishDetailModalProps> = ({
             aria-label="Toggle favorite"
             className="absolute top-3.5 left-3.5 w-9 h-9 rounded-full bg-white/95 shadow-md flex items-center justify-center text-[#1F1815]"
           >
-            <Heart className={`w-4 h-4 ${isFavorite ? 'fill-[#E84B20] text-[#E84B20]' : ''}`} />
+            <Heart className={`w-4 h-4 ${isFavorite ? 'fill-[#F25B24] text-[#F25B24]' : ''}`} />
           </button>
         </div>
 
         <div className="p-5 overflow-y-auto space-y-4">
           <div>
             <div className="flex items-center justify-between gap-2 text-[12px] text-[#786860]">
-              <span className="font-semibold text-[#E84B20]">{item.restaurantName}</span>
+              <span className="font-semibold text-[#F25B24]">{item.restaurantName}</span>
               <span className="inline-flex items-center gap-1 tabular-nums">
                 <Clock className="w-3.5 h-3.5" />
                 {item.prepTime}
@@ -121,8 +121,8 @@ export const DishDetailModal: React.FC<DishDetailModalProps> = ({
                     onClick={() => setSpiceLevel(level)}
                     className={`py-2 rounded-xl text-[12.5px] font-semibold transition-colors ${
                       spiceLevel === level
-                        ? 'bg-[#E84B20] text-white'
-                        : 'bg-[#FFF4E8] text-[#4A3F3A] hover:bg-[#FCE6D2]'
+                        ? 'bg-[#F25B24] text-white'
+                        : 'bg-[#F8F8FA] text-[#4A3F3A] hover:bg-[#FCE6D2]'
                     }`}
                   >
                     {level}
@@ -145,12 +145,12 @@ export const DishDetailModal: React.FC<DishDetailModalProps> = ({
                       onClick={() => toggleAddOn(addOn.id)}
                       className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-left transition-colors ${
                         checked
-                          ? 'border-[#E84B20] bg-[#FFF4E8]'
+                          ? 'border-[#F25B24] bg-[#F8F8FA]'
                           : 'border-[#EFE5DC] bg-white hover:bg-[#FAF6F2]'
                       }`}
                     >
                       <span className="text-[13px] font-medium text-[#1F1815]">{addOn.name}</span>
-                      <span className="text-[13px] font-bold text-[#E84B20] tabular-nums">
+                      <span className="text-[13px] font-bold text-[#F25B24] tabular-nums">
                         +₹{addOn.price}
                       </span>
                     </button>
@@ -163,7 +163,7 @@ export const DishDetailModal: React.FC<DishDetailModalProps> = ({
 
         {/* Sticky Modal Footer CTA */}
         <div className="p-4 border-t border-[#F4EAE0] bg-white flex items-center gap-3 shrink-0">
-          <div className="flex items-center gap-2 bg-[#FFF4E8] rounded-full px-2.5 py-1.5">
+          <div className="flex items-center gap-2 bg-[#F8F8FA] rounded-full px-2.5 py-1.5">
             <button
               type="button"
               onClick={() => setQuantity((q) => Math.max(1, q - 1))}
@@ -191,7 +191,7 @@ export const DishDetailModal: React.FC<DishDetailModalProps> = ({
               onAddToCart(item, quantity, selectedAddOns, showSpice ? spiceLevel : undefined);
               onClose();
             }}
-            className="flex-1 h-11 rounded-full bg-[#E84B20] hover:bg-[#CC3D16] text-white font-bold text-[14px] shadow-md active:scale-[0.99] transition-all tabular-nums"
+            className="flex-1 h-11 rounded-full bg-[#F25B24] hover:bg-[#CC3D16] text-white font-bold text-[14px] shadow-md active:scale-[0.99] transition-all tabular-nums"
           >
             Add to Cart · ₹{lineTotal}
           </button>
