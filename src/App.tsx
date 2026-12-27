@@ -9,9 +9,7 @@ import { Header } from './components/Header';
 import { HeroCarousel } from './components/HeroCarousel';
 import { OrderConfirmationView } from './components/OrderConfirmationView';
 import { OrdersView } from './components/OrdersView';
-import { AreaPickerModal, NotificationsModal } from './components/Overlays';
-import { PickupMapView } from './components/PickupMapView';
-import { ProfileView } from './components/ProfileView';
+import { AreaPickerModal } from './components/Overlays';
 import { RestaurantCard } from './components/RestaurantCard';
 import { RestaurantMenuView } from './components/RestaurantMenuView';
 import { DietFilter, SortOption } from './components/SearchFilterBar';
@@ -20,14 +18,12 @@ import {
   BERHAMPUR_AREAS,
   CATEGORY_ITEMS,
   HERO_SLIDES,
-  INITIAL_NOTIFICATIONS,
   INITIAL_ORDERS,
   MENU_ITEMS,
   PROMO_OFFERS,
   RESTAURANTS,
 } from './data/catalog';
 import {
-  AppNotification,
   CartItem,
   CuisineCategory,
   MenuItem,
@@ -66,9 +62,6 @@ export default function App() {
   const [selectedArea, setSelectedArea] = useState<string>(() =>
     loadStored('qp_area', BERHAMPUR_AREAS[0]),
   );
-  const [userName, setUserName] = useState<string>(() =>
-    loadStored('qp_user_name', 'Foodie'),
-  );
   const [favorites, setFavorites] = useState<string[]>(() =>
     loadStored('qp_favorites', ['item-hyderabadi-biryani', 'item-ghee-masala-dosa']),
   );
@@ -102,18 +95,15 @@ export default function App() {
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
   const isSubmittingOrderRef = useRef(false);
 
-  const [notifications, setNotifications] = useState<AppNotification[]>(INITIAL_NOTIFICATIONS);
   const [appliedPromoCode, setAppliedPromoCode] = useState<string>('BERHAMPUR30');
 
   const [cartOpen, setCartOpen] = useState(false);
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [areaPickerOpen, setAreaPickerOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   useEffect(() => {
     try {
       window.localStorage.setItem('qp_area', JSON.stringify(selectedArea));
-      window.localStorage.setItem('qp_user_name', JSON.stringify(userName));
       window.localStorage.setItem('qp_favorites', JSON.stringify(favorites));
       window.localStorage.setItem('qp_recent_restaurants', JSON.stringify(recentlyViewedIds));
       window.localStorage.setItem('qp_cart', JSON.stringify(cart));
@@ -121,7 +111,7 @@ export default function App() {
     } catch {
       // Ignore storage quota errors
     }
-  }, [selectedArea, userName, favorites, recentlyViewedIds, cart, orders]);
+  }, [selectedArea, favorites, recentlyViewedIds, cart, orders]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -314,12 +304,6 @@ export default function App() {
     [recentlyViewedIds],
   );
 
-  const favoriteItems = useMemo(
-    () => MENU_ITEMS.filter((item) => favorites.includes(item.id)),
-    [favorites],
-  );
-
-  const unreadNotifications = notifications.filter((n) => n.unread).length;
   const activeOrdersCount = orders.filter((o) => o.status !== 'Delivered').length;
 
   const handleSelectTab = (tab: NavTab) => {
@@ -398,18 +382,6 @@ export default function App() {
         return [newOrder, ...prev];
       });
 
-      setNotifications((prev) => [
-        {
-          id: `notif-${newId}`,
-          title: `Order #${newId} Confirmed!`,
-          message: `Your order (₹${newOrder.total}) is heading to ${details.address}. Estimated arrival in 24 mins.`,
-          time: 'Just now',
-          unread: true,
-          actionTab: 'orders',
-        },
-        ...prev,
-      ]);
-
       setCart([]);
       setCartOpen(false);
       setSelectedRestaurant(null);
@@ -470,9 +442,9 @@ export default function App() {
           onSelectTab={handleSelectTab}
           selectedArea={selectedArea}
           onOpenAreaPicker={() => setAreaPickerOpen(true)}
-          onOpenNotifications={() => setNotificationsOpen(true)}
+          onOpenNotifications={() => {}}
           onOpenCart={() => setCartOpen(true)}
-          unreadNotifications={unreadNotifications}
+          unreadNotifications={0}
           cartCount={cartCount}
           cartTotal={cartTotal}
         />
@@ -501,12 +473,6 @@ export default function App() {
             onIncrement={incrementItem}
             onDecrement={decrementItem}
             onSelectDish={setSelectedDish}
-          />
-        ) : activeTab === 'pickup' ? (
-          <PickupMapView
-            restaurants={RESTAURANTS}
-            selectedArea={selectedArea}
-            onSelectRestaurant={openRestaurant}
           />
         ) : activeTab === 'search' ? (
           <SearchExploreView
@@ -544,22 +510,6 @@ export default function App() {
             }}
             onReorder={handleReorder}
             onBrowseMenu={() => handleSelectTab('search')}
-          />
-        ) : activeTab === 'account' ? (
-          <ProfileView
-            userName={userName}
-            onUpdateUserName={setUserName}
-            selectedArea={selectedArea}
-            onSelectArea={setSelectedArea}
-            favoriteItems={favoriteItems}
-            favorites={favorites}
-            onToggleFavorite={toggleFavorite}
-            getItemQuantity={getItemQuantity}
-            onQuickAdd={(item) => addToCart(item, 1)}
-            onIncrement={incrementItem}
-            onDecrement={decrementItem}
-            onSelectDish={setSelectedDish}
-            totalOrdersCount={orders.length}
           />
         ) : (
           /* HOME VIEW — Matching Center Phone Screen in Reference */
@@ -619,7 +569,7 @@ export default function App() {
 
                 <button
                   type="button"
-                  onClick={() => handleSelectTab('pickup')}
+                  onClick={() => handleSelectTab('search')}
                   className="text-[12.5px] font-semibold text-[#F25B24] hover:underline whitespace-nowrap"
                 >
                   See all
@@ -698,23 +648,6 @@ export default function App() {
         onApplyPromoCode={setAppliedPromoCode}
         isSubmitting={isPlacingOrder}
         onPlaceOrder={handlePlaceOrder}
-      />
-
-      <NotificationsModal
-        isOpen={notificationsOpen}
-        onClose={() => setNotificationsOpen(false)}
-        notifications={notifications}
-        onMarkAllRead={() =>
-          setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })))
-        }
-        onSelectNotification={(notif) => {
-          setNotifications((prev) =>
-            prev.map((n) => (n.id === notif.id ? { ...n, unread: false } : n)),
-          );
-          if (notif.actionTab) {
-            handleSelectTab(notif.actionTab);
-          }
-        }}
       />
 
       <AreaPickerModal

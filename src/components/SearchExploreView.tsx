@@ -190,7 +190,7 @@ export const SearchExploreView: React.FC<SearchExploreViewProps> = ({
                     {rest.name}
                   </h3>
                   <p className="text-[12px] text-[#71717A] truncate mt-0.5">
-                    <span className="font-semibold text-[#F25B24]">₹0 Delivery fee</span>
+                    <span className="font-semibold text-[#F25B24]">Free delivery ₹299+</span>
                     <span> · {rest.cuisines.join(', ')}</span>
                   </p>
                   <div className="flex items-center gap-1 mt-1 text-[11.5px] text-[#71717A] tabular-nums">
@@ -250,7 +250,7 @@ export const SearchExploreView: React.FC<SearchExploreViewProps> = ({
                     {rest.name}
                   </h3>
                   <p className="text-[12px] text-[#71717A] truncate mt-0.5">
-                    <span className="font-semibold text-[#F25B24]">₹0 Delivery fee</span>
+                    <span className="font-semibold text-[#F25B24]">Free delivery ₹299+</span>
                     <span> · {rest.cuisines.join(', ')}</span>
                   </p>
                   <p className="text-[11px] text-[#71717A] truncate mt-0.5 tabular-nums">

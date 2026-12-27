@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bell, ChevronDown, MapPin, Search, ShoppingCart } from 'lucide-react';
+import { ChevronDown, MapPin, Search, ShoppingCart } from 'lucide-react';
 import { NavTab } from '../types/food';
 
 interface HeaderProps {
@@ -27,10 +27,8 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const navItems: { id: NavTab; label: string }[] = [
     { id: 'home', label: 'Home' },
-    { id: 'pickup', label: 'Pickup' },
     { id: 'search', label: 'Search' },
     { id: 'orders', label: 'Orders' },
-    { id: 'account', label: 'Account' },
   ];
 
   return (
@@ -134,20 +132,6 @@ export const Header: React.FC<HeaderProps> = ({
             <MapPin className="w-3.5 h-3.5 text-[#F25B24]" />
             <span>{selectedArea}</span>
             <ChevronDown className="w-3.5 h-3.5 text-[#71717A]" />
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenNotifications}
-            aria-label={`Notifications, ${unreadNotifications} unread`}
-            className="relative w-10 h-10 rounded-full bg-white border border-[#EBEBEF] qp-soft-shadow flex items-center justify-center text-[#141416] hover:bg-[#F8F8FA] transition-colors shrink-0"
-          >
-            <Bell className="w-[17px] h-[17px]" />
-            {unreadNotifications > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#F25B24] text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
-                {unreadNotifications}
-              </span>
-            )}
           </button>
 
           <button

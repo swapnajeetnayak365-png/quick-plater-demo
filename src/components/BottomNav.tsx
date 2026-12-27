@@ -1,5 +1,5 @@
 import React from 'react';
-import { ClipboardList, Home, Search, ShoppingBag, User } from 'lucide-react';
+import { ClipboardList, Home, Search } from 'lucide-react';
 import { NavTab } from '../types/food';
 
 interface BottomNavProps {
@@ -19,13 +19,6 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       label: 'Home',
       icon: (active) => (
         <Home className={`w-5 h-5 ${active ? 'fill-[#F25B24]/15 text-[#F25B24]' : ''}`} />
-      ),
-    },
-    {
-      id: 'pickup',
-      label: 'Pickup',
-      icon: (active) => (
-        <ShoppingBag className={`w-5 h-5 ${active ? 'fill-[#F25B24]/15 text-[#F25B24]' : ''}`} />
       ),
     },
     {
@@ -49,13 +42,6 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         </span>
       ),
     },
-    {
-      id: 'account',
-      label: 'Account',
-      icon: (active) => (
-        <User className={`w-5 h-5 ${active ? 'fill-[#F25B24]/15 text-[#F25B24]' : ''}`} />
-      ),
-    },
   ];
 
   return (
@@ -63,7 +49,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       aria-label="Mobile bottom navigation"
       className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white qp-bottom-nav-shadow border-t border-[#EBEBEF]"
     >
-      <div className="grid grid-cols-5 items-center h-[62px] px-1">
+      <div className="grid grid-cols-3 items-center h-[62px] px-1">
         {tabs.map((tab) => {
           const isActive = activeTab === tab.id;
           return (

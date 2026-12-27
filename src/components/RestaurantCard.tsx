@@ -51,7 +51,7 @@ export const RestaurantCard: React.FC<RestaurantCardProps> = ({
           <span className="font-semibold text-[#141416]">{restaurant.rating.toFixed(1)}</span>
           <span>({restaurant.reviewCount})</span>
           <span aria-hidden="true">·</span>
-          <span className="font-semibold text-[#F25B24]">₹0 Delivery Fee</span>
+          <span className="font-semibold text-[#F25B24]">Free delivery ₹299+</span>
         </div>
 
         <p className="text-[11.5px] text-[#71717A] truncate mt-0.5">
